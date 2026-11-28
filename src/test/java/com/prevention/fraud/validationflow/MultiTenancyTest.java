@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Proof that tenants sharing a flowKey never see, change or run each other's flows (real Postgres). */
+/** Prova de que tenants com o mesmo flowKey nunca veem, alteram nem executam os flows uns dos outros (Postgres real). */
 @SpringBootTest(properties = {
 		"app.security.api-keys[0].key=ka", "app.security.api-keys[0].tenant-id=mt-a",
 		"app.security.api-keys[0].scopes=flow:write,flow:read,flow:activate,validation:read,validation:execute",
@@ -64,7 +64,7 @@ class MultiTenancyTest {
 
 	@Test
 	void sameFlowKeyYieldsIndependentFlowsAndExecutionsPerTenant() throws Exception {
-		// tenant A reaches version 2 (activating v2 archives v1); tenant B only has version 1
+		// o tenant A chega à versão 2 (ativar a v2 arquiva a v1); o tenant B só tem a versão 1
 		String a1 = createFlow("ka", "shared", "shared", "A1");
 		mvc.perform(patch("/api/v1/flows/" + a1 + "/activate").header("X-API-Key", "ka")).andExpect(status().isOk());
 		String a2 = createFlow("ka", "shared", "shared", "A2");
@@ -77,7 +77,7 @@ class MultiTenancyTest {
 		String execB = field(execute("kb", "shared", "{\"doc\":\"from-b\"}").andExpect(status().isCreated())
 				.andExpect(jsonPath("$.flowVersion").value(1)), "executionId");
 
-		// persisted record carries tenantId, flowVersion and the context data actually used
+		// o registro persistido traz tenantId, flowVersion e os dados de contexto realmente usados
 		Map<String, Object> rowA = jdbc.queryForMap(
 				"SELECT tenant_id, flow_version, context_data::text AS ctx FROM flow_execution WHERE id = ?::uuid", execA);
 		assertEquals("mt-a", rowA.get("tenant_id"));
@@ -88,12 +88,12 @@ class MultiTenancyTest {
 		assertEquals("mt-b", rowB.get("tenant_id"));
 		assertEquals(1, rowB.get("flow_version"));
 		assertTrue(rowB.get("ctx").toString().contains("from-b"));
-		// transition audit rows keep the tenant too
+		// as linhas de auditoria de transição também guardam o tenant
 		assertTrue(jdbc.queryForObject(
 				"SELECT count(*) FROM execution_audit_log WHERE execution_id = ?::uuid AND tenant_id = 'mt-a'",
 				Integer.class, execA) > 0);
 
-		// listing is tenant-scoped even with the same flowKey
+		// a listagem é filtrada por tenant mesmo com o mesmo flowKey
 		mvc.perform(get("/api/v1/flows?flowKey=shared&size=100").header("X-API-Key", "kb")).andExpect(status().isOk())
 				.andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.items[0].id").value(b1));
 		mvc.perform(get("/api/v1/flows?flowKey=shared&size=100").header("X-API-Key", "ka")).andExpect(status().isOk())
@@ -118,7 +118,7 @@ class MultiTenancyTest {
 				.content("{\"flowKey\":\"only-a\",\"userType\":\"PF\",\"context\":\"only-a\",\"inputData\":{}}"))
 				.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("FLOW_NOT_FOUND"));
 
-		// nothing changed for the owner
+		// nada mudou para o dono
 		mvc.perform(get("/api/v1/flows/" + draft).header("X-API-Key", "ka")).andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("DRAFT")).andExpect(jsonPath("$.displayName").value("A-draft"));
 		mvc.perform(get("/api/v1/flows/" + other).header("X-API-Key", "ka")).andExpect(status().isOk())

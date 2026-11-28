@@ -6,7 +6,7 @@ import com.prevention.fraud.validationflow.application.provider.ProviderMetrics;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 
-/** Micrometer adapter for {@link ProviderMetrics}. */
+/** Adapter do Micrometer para {@link ProviderMetrics}. */
 public class MicrometerProviderMetrics implements ProviderMetrics {
 
 	private final MeterRegistry meters;

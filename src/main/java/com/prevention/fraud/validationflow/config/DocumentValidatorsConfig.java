@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import com.prevention.fraud.validationflow.application.validator.DocumentChecksumValidator;
 import com.prevention.fraud.validationflow.application.validator.ValidatorStrategy;
 
-/** Offline validators: no credentials, no network, always available. */
+/** Validators offline: sem credenciais, sem rede, sempre disponíveis. */
 @Configuration
 class DocumentValidatorsConfig {
 

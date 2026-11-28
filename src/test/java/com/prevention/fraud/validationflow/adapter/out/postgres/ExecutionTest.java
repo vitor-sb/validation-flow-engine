@@ -58,7 +58,7 @@ class ExecutionTest {
 
 	static Runnable duringValidation = () -> { };
 
-	/** Fake validator: succeeds iff data.inputData.ok is true; runs a hook so tests can act mid-execution. */
+	/** Validator falso: tem sucesso se data.inputData.ok for true; executa um hook para os testes agirem no meio da execução. */
 	static final ValidatorStrategy FAKE = new ValidatorStrategy() {
 		public String key() {
 			return "fake";
@@ -78,7 +78,7 @@ class ExecutionTest {
 
 	static final SimpleMeterRegistry meters = new SimpleMeterRegistry();
 
-	/** Always throws; retryable flag is switchable. */
+	/** Sempre lança exceção; a flag retryable pode ser alternada. */
 	static final ValidatorStrategy FLAKY = new ValidatorStrategy() {
 		public String key() {
 			return "flaky";
@@ -113,7 +113,7 @@ class ExecutionTest {
 
 	static final java.util.concurrent.atomic.AtomicInteger interrupted = new java.util.concurrent.atomic.AtomicInteger();
 
-	/** Blocks until interrupted, tracking how many instances run at once. */
+	/** Bloqueia até ser interrompido, contando quantas instâncias rodam ao mesmo tempo. */
 	static final ValidatorStrategy HANGING = new ValidatorStrategy() {
 		public String key() {
 			return "hanging";
@@ -134,7 +134,7 @@ class ExecutionTest {
 		}
 	};
 
-	/** Returns a credential and a CPF in its output, and fails (retryable=false) with one in the message map. */
+	/** Devolve uma credencial e um CPF na saída, e falha (retryable=false) com um deles no mapa da mensagem. */
 	static final ValidatorStrategy LEAKY = new ValidatorStrategy() {
 		public String key() {
 			return "leaky";
@@ -145,7 +145,7 @@ class ExecutionTest {
 		}
 	};
 
-	/** Fails with the credential in the message: a ValidatorException (known value replaced) or a RuntimeException. */
+	/** Falha com a credencial na mensagem: uma ValidatorException (valor conhecido substituído) ou uma RuntimeException. */
 	static ValidatorStrategy leakingFailure(String key, boolean domainException) {
 		return new ValidatorStrategy() {
 			public String key() {
@@ -166,7 +166,7 @@ class ExecutionTest {
 		return Map.of("operator", "EQUALS", "field", field, "value", value);
 	}
 
-	/** s -> v -> (nodes.v.success == true ? approved : denied); a second variant has no else branch. */
+	/** s -> v -> (nodes.v.success == true ? approved : denied); uma segunda variante não tem o ramo else. */
 	static Map<String, Object> graph(boolean withElse, String endConfigTag) {
 		Map<String, Object> approved = Map.of("type", "END",
 				"config", Map.of("decision", "APPROVED", "tag", endConfigTag));
@@ -321,7 +321,7 @@ class ExecutionTest {
 						new com.prevention.fraud.validationflow.application.execution.node.SubFlowRunner(flows)));
 		handlers.add(new com.prevention.fraud.validationflow.application.execution.node.NodeHandlers.ExternalCall(
 				Map.of("fake-async", fake), providers, callRepo,
-				// mock repository: no policy, so nothing is cached and this test keeps its sync/async semantics
+				// repositório mock: sem política, nada é cacheado e este teste mantém a semântica síncrona/assíncrona
 				new com.prevention.fraud.validationflow.application.provider.ProviderCache(
 						org.mockito.Mockito.mock(com.prevention.fraud.validationflow.application.provider.ProviderCacheRepository.class),
 						new com.prevention.fraud.validationflow.application.provider.CachePolicyService(
@@ -436,7 +436,7 @@ class ExecutionTest {
 		}
 		pool.shutdown();
 		assertEquals(1, wins);
-		assertEquals(resumedBefore + 3, meters.counter("validation.execution.resumed").count()); // losers and 409s do not count
+		assertEquals(resumedBefore + 3, meters.counter("validation.execution.resumed").count()); // perdedores e 409s não contam
 	}
 
 	@Test
@@ -512,7 +512,7 @@ class ExecutionTest {
 		assertEquals("DENIED", ((Map<?, ?>) no.result().get("config")).get("decision"));
 		assertEquals(3, jdbc.queryForObject("SELECT count(*) FROM node_execution WHERE execution_id = ?", Integer.class, yes.id()));
 		assertTrue(jdbc.queryForObject("SELECT count(*) FROM execution_audit_log WHERE execution_id = ?", Integer.class, yes.id()) >= 2);
-		// PENDING->RUNNING->COMPLETED: two optimistic-lock bumps
+		// PENDING->RUNNING->COMPLETED: dois incrementos do lock otimista
 		assertEquals(2L, jdbc.queryForObject("SELECT lock_version FROM flow_execution WHERE id = ?", Long.class, yes.id()));
 	}
 
@@ -634,7 +634,7 @@ class ExecutionTest {
 			}
 
 			public ValidationResult execute(ValidationInput in) {
-				while (true) { // ignores interrupt until released
+				while (true) { // ignora a interrupção até ser liberado
 					try {
 						if (release.await(10, java.util.concurrent.TimeUnit.SECONDS)) {
 							return new ValidationResult(true, Map.of());
@@ -656,7 +656,7 @@ class ExecutionTest {
 		try {
 			var codes = new java.util.ArrayList<Object>();
 			long before = Thread.getAllStackTraces().keySet().stream()
-					.filter(th -> th.getName().equals("validator-timeout")).count(); // other tests' pool
+					.filter(th -> th.getName().equals("validator-timeout")).count(); // pool de outros testes
 			for (int i = 0; i < 6; i++) {
 				codes.add(small.execute("t", null, "PF", "CSTUB", Map.of(), null).errorInfo().get("code"));
 				long threads = Thread.getAllStackTraces().keySet().stream()
@@ -685,7 +685,7 @@ class ExecutionTest {
 		assertTrue(v.startedAt() != null && v.completedAt() != null);
 		var audit = jdbc.queryForList("SELECT details::text AS d FROM execution_audit_log WHERE execution_id = ? AND event_type = 'TRANSITION_EVALUATED'", e.id());
 		assertTrue(audit.stream().anyMatch(r -> r.get("d").toString().contains("observed")));
-		// tenant isolation
+		// isolamento entre tenants
 		assertThrows(FlowException.class, () -> executions.get("other", e.id()));
 		assertThrows(FlowException.class, () -> executions.nodes("other", e.id()));
 		assertEquals(0, executions.list("other", 0, 10).size());
@@ -746,7 +746,7 @@ class ExecutionTest {
 		assertEquals("{\"ok\": true}", child.get("i"));
 		assertEquals("corr-sf", child.get("correlation_id"));
 		assertEquals(p.id(), executions.get("t", p.id()).id());
-		// the parent context never saw the child's nodes
+		// o contexto do pai nunca viu os nós do filho
 		assertFalse(((Map<?, ?>) p.contextData().get("nodes")).containsKey("v"));
 	}
 
@@ -837,7 +837,7 @@ class ExecutionTest {
 		pausedChain("cc2");
 		executions.cancel("t", idOf("cc2-c"), null, "alice");
 		assertEquals(List.of("CANCELLED:CHILD_CANCELLED", "CANCELLED:CHILD_CANCELLED", "CANCELLED:"), statuses("cc2"));
-		// a finished execution is never altered
+		// uma execução finalizada nunca é alterada
 		assertThrows(FlowException.class, () -> executions.cancel("t", idOf("cc2-a"), "again", "alice"));
 	}
 
@@ -850,10 +850,10 @@ class ExecutionTest {
 				new MicrometerExecutionMetrics(meters));
 		svc.expire();
 		assertEquals(List.of("TIMED_OUT:WAIT_EXPIRED", "TIMED_OUT:WAIT_EXPIRED", "TIMED_OUT:WAIT_EXPIRED"), statuses("ee1"));
-		assertTrue(meters.counter("validation.execution.wait_expired").count() >= 3); // other tests may leave overdue rows
+		assertTrue(meters.counter("validation.execution.wait_expired").count() >= 3); // outros testes podem deixar linhas vencidas
 		assertEquals(3, jdbc.queryForObject("SELECT count(*) FROM execution_audit_log WHERE event_type = 'EXECUTION_WAIT_EXPIRED' "
 				+ "AND execution_id IN (SELECT id FROM flow_execution WHERE flow_key LIKE 'ee1-%')", Integer.class));
-		// only the child is overdue: the parents follow it
+		// só o filho está vencido: os pais o acompanham
 		pausedChain("ee2");
 		jdbc.update("UPDATE flow_execution SET wait_deadline = now() + interval '1 day' WHERE flow_key IN ('ee2-a', 'ee2-b')");
 		svc.expire();
@@ -863,7 +863,7 @@ class ExecutionTest {
 	@Test
 	void recoveryOfAbandonedChildNeverLeavesWaitingParent() {
 		pausedChain("rr");
-		// the child was resumed (RUNNING) and the JVM died before it finished
+		// o filho foi retomado (RUNNING) e a JVM caiu antes de ele terminar
 		jdbc.update("UPDATE flow_execution SET status = 'RUNNING', started_at = now() - interval '1 day' WHERE flow_key = 'rr-c'");
 		new RecoveryService(exRepo, idemRepo, java.time.Duration.ofHours(1)).recover();
 		assertEquals(List.of("CANCELLED:CHILD_ABANDONED", "CANCELLED:CHILD_ABANDONED", "FAILED:EXECUTION_ABANDONED"), statuses("rr"));
@@ -889,7 +889,7 @@ class ExecutionTest {
 	@Test
 	void compositionCyclesAreRejectedAtActivation() {
 		assertEquals("SUB_FLOW_CYCLE_DETECTED", activationError("cy-self", subGraph("cy-self", Map.of())));
-		activate("cy-a", "CYA", subGraph("cy-b", Map.of()), List.of()); // cy-b not active yet: allowed
+		activate("cy-a", "CYA", subGraph("cy-b", Map.of()), List.of()); // cy-b ainda não está ativo: permitido
 		activate("cy-b", "CYB", subGraph("cy-c", Map.of()), List.of());
 		assertEquals("SUB_FLOW_CYCLE_DETECTED", activationError("cy-c", subGraph("cy-a", Map.of())));
 	}
@@ -898,13 +898,13 @@ class ExecutionTest {
 	void depthIsEnforcedAtActivation() {
 		activate("d-c", "DC", singleNodeGraph("fake", Map.of()), List.of());
 		activate("d-b", "DB", subGraph("d-c", Map.of("maxDepth", 1)), List.of());
-		// d-c would run at depth 2 but d-b allows 1
+		// d-c rodaria na profundidade 2, mas d-b permite 1
 		assertEquals("SUB_FLOW_DEPTH_EXCEEDED", activationError("d-a", subGraph("d-b", Map.of())));
 	}
 
 	@Test
 	void depthIsEnforcedAtRuntime() {
-		// activated root-first so each activation sees no deeper chain; the chain only exists at runtime
+		// ativados da raiz para as folhas, então cada ativação não vê cadeia mais funda; a cadeia só existe em tempo de execução
 		activate("r-a", "RA", subGraph("r-b", Map.of()), List.of());
 		activate("r-c", "RC", singleNodeGraph("fake", Map.of()), List.of());
 		activate("r-b", "RB", subGraph("r-c", Map.of("maxDepth", 1)), List.of());
@@ -936,7 +936,7 @@ class ExecutionTest {
 				String.class, with.id()).contains("SPECIAL"));
 		FlowExecution without = executions.execute("t", "dg", null, null, Map.of("groups", List.of("Y")), null);
 		var out2 = (Map<?, ?>) ((Map<?, ?>) without.contextData().get("nodes")).get("d");
-		assertEquals(2, ((List<?>) out2.get("documents")).size()); // CPF, RG|CNH only
+		assertEquals(2, ((List<?>) out2.get("documents")).size()); // só CPF, RG|CNH
 		assertEquals(List.of(true, false), ((List<?>) out2.get("groups")).stream().map(x -> ((Map<?, ?>) x).get("selected")).toList());
 	}
 
@@ -965,11 +965,11 @@ class ExecutionTest {
 					+ "AND execution_id = ? AND event_type = 'EXECUTION_ABANDONED'", Integer.class, ex.tenantId(), ex.id()));
 		}
 		assertEquals(ExecutionStatus.RUNNING, executions.get("t", fresh.id()).status());
-		assertThrows(FlowException.class, () -> executions.get("t", staleU.id())); // no cross-tenant leak
+		assertThrows(FlowException.class, () -> executions.get("t", staleU.id())); // sem vazamento entre tenants
 		assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM idempotency_key WHERE idempotency_key = 'orphan-old'", Integer.class));
 		assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM idempotency_key WHERE idempotency_key = 'orphan-live'", Integer.class));
 
-		// an execution finished meanwhile is not overwritten: the stale read loses on lock_version
+		// uma execução finalizada nesse meio-tempo não é sobrescrita: a leitura desatualizada perde no lock_version
 		FlowExecution late = running("t", flowT, old);
 		jdbc.update("UPDATE flow_execution SET status = 'COMPLETED', lock_version = 1 WHERE id = ?", late.id());
 		assertFalse(exRepo.update(late.fail(Map.of(), "X", "x")));
@@ -1008,7 +1008,7 @@ class ExecutionTest {
 		var racedWaiting = raced.waitAt("n1", base.plusSeconds(10), "r", Map.of());
 		assertTrue(exRepo.update(racedWaiting));
 		var clock = java.time.Clock.fixed(base.plusSeconds(60), java.time.ZoneOffset.UTC);
-		// a resume wins the race after the expiry job has read the row
+		// uma retomada vence a corrida depois que o job de expiração leu a linha
 		var svc = new com.prevention.fraud.validationflow.application.execution.recovery.WaitExpiryService(
 				new com.prevention.fraud.validationflow.application.execution.ports.ExecutionRepository() {
 					public java.util.List<FlowExecution> findWaitingExpiredBefore(java.time.Instant now) {

@@ -67,7 +67,7 @@ class ProviderConfigServiceTest {
 
 		repository.save(config("t1", true));
 		now = now.plusSeconds(29);
-		assertThat(service.resolve("t1", "p")).isEmpty(); // still cached
+		assertThat(service.resolve("t1", "p")).isEmpty(); // ainda em cache
 		now = now.plusSeconds(2);
 		assertThat(service.resolve("t1", "p")).isPresent();
 	}

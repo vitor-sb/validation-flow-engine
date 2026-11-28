@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Resolves the cache policy that applies to (tenant, provider, operation); the TTL always comes from policy or configured defaults. */
+/** Resolve a política de cache que vale para (tenant, provider, operation); o TTL sempre vem da política ou dos padrões configurados. */
 public class CachePolicyService {
 
 	public static final String LOW = "LOW_VOLATILITY", MEDIUM = "MEDIUM_VOLATILITY", HIGH = "HIGH_VOLATILITY",
@@ -21,7 +21,7 @@ public class CachePolicyService {
 		this.maxTtl = maxTtl;
 	}
 
-	/** The policy with {@code ttlSeconds} set to the effective TTL; empty when nothing may be cached (no policy, REAL_TIME, incomplete CUSTOM). */
+	/** A política com {@code ttlSeconds} ajustado ao TTL efetivo; vazio quando nada pode ser cacheado (sem política, REAL_TIME, CUSTOM incompleta). */
 	public Optional<ProviderCachePolicy> resolve(String tenantId, String providerKey, String operation) {
 		return repository.findPolicy(tenantId, providerKey, operation).filter(p -> problem(p) == null)
 			.filter(p -> !REAL_TIME.equals(p.dataCategory())).map(this::withEffectiveTtl);
@@ -31,7 +31,7 @@ public class CachePolicyService {
 		return repository.findPolicies(tenantId, providerKey);
 	}
 
-	/** @throws IllegalArgumentException when the policy is not acceptable */
+	/** @throws IllegalArgumentException quando a política não é aceitável */
 	public void save(ProviderCachePolicy policy, String actor) {
 		var problem = problem(policy);
 		if (problem != null) {

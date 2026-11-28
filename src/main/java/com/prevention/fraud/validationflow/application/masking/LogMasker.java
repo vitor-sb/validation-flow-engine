@@ -11,8 +11,8 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Masks sensitive values. {@link #mask} is the log policy (documents + credentials); {@link #maskSecrets} is the
- * persistence policy (credentials only: CPF/CNPJ stay intact in the audit record).
+ * Mascara valores sensíveis. {@link #mask} é a política de log (documentos + credenciais); {@link #maskSecrets} é a
+ * política de persistência (só credenciais: CPF/CNPJ ficam intactos no registro de auditoria).
  */
 public final class LogMasker {
 
@@ -29,7 +29,7 @@ public final class LogMasker {
 		return mask(value, SENSITIVE);
 	}
 
-	/** Credentials only; safe for audit persistence. */
+	/** Só credenciais; seguro para persistir na auditoria. */
 	public static Object maskSecrets(Object value) {
 		return mask(value, CREDENTIAL);
 	}
@@ -50,7 +50,7 @@ public final class LogMasker {
 		return CREDENTIAL.matcher(key).matches();
 	}
 
-	/** Literal scalar values stored under credential keys (nested too); empty values are ignored. */
+	/** Valores escalares literais guardados em chaves de credencial (inclusive aninhadas); valores vazios são ignorados. */
 	public static Set<String> credentialValues(Object value) {
 		Set<String> out = new LinkedHashSet<>();
 		collect(value, false, out);
@@ -69,7 +69,7 @@ public final class LogMasker {
 		}
 	}
 
-	/** Exact (non-regex) replacement of each known secret by {@code ***} in every string of {@code value}. */
+	/** Troca exata (sem regex) de cada segredo conhecido por {@code ***} em todas as strings de {@code value}. */
 	public static Object redact(Object value, Collection<String> secrets) {
 		if (value instanceof String s) {
 			String r = s;
@@ -89,17 +89,17 @@ public final class LogMasker {
 		return value;
 	}
 
-	/** Persistence view of {@code m}: credential values masked; null stays null. */
+	/** Visão de persistência de {@code m}: valores de credencial mascarados; nulo continua nulo. */
 	public static Map<String, Object> secrets(Map<String, Object> m) {
 		return m == null ? null : asMap(maskSecrets(m));
 	}
 
-	/** Replaces the credential values found in {@code ctx} by {@code ***} in every string of {@code value}. */
+	/** Troca por {@code ***} os valores de credencial encontrados em {@code ctx}, em todas as strings de {@code value}. */
 	public static Object redact(Object value, Map<String, Object> ctx) {
 		return value == null ? null : redact(value, credentialValues(ctx));
 	}
 
-	/** {@code observed} mirrors the condition tree (a list for AND/OR/NOT); credential fields are never recorded. */
+	/** {@code observed} espelha a árvore de condições (uma lista para AND/OR/NOT); campos de credencial nunca são registrados. */
 	public static Object maskObserved(Map<String, Object> cond, Object observed) {
 		if (observed instanceof List<?> obs && cond.get("conditions") instanceof List<?> subs) {
 			List<Object> out = new ArrayList<>();

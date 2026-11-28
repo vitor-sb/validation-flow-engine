@@ -1,6 +1,6 @@
 package com.prevention.fraud.validationflow.application.execution.ports;
 
-/** Port for execution events worth counting; implemented outside application so it stays free of metrics libraries. */
+/** Porta para os eventos de execução que vale contar; implementada fora de application, que assim fica livre de bibliotecas de métricas. */
 public interface ExecutionMetrics {
 
 	void nodeTimeout(String validator);
@@ -21,7 +21,7 @@ public interface ExecutionMetrics {
 
 	void waitExpired();
 
-	/** Registers the gauge of executions currently WAITING, read lazily from the given supplier. */
+	/** Registra o gauge de execuções em WAITING, lido sob demanda do supplier informado. */
 	void waitingGauge(java.util.function.LongSupplier waiting);
 
 }

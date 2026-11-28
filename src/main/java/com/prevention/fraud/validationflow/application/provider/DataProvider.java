@@ -3,45 +3,45 @@ package com.prevention.fraud.validationflow.application.provider;
 import java.util.Map;
 
 /**
- * Port to an external data source (a public registry, a paid bureau). It only fetches and normalizes data; deciding
- * whether the data passes is the job of the validator that wraps it, so providers stay swappable.
+ * Porta para uma fonte externa de dados (um registro público, um bureau pago). Só busca e normaliza dados; decidir
+ * se os dados passam é papel do validator que a envolve, então os providers são trocáveis.
  *
- * <p>Timeout and retry belong to the engine ({@code ValidatorRunner}), not to implementations: report failures with
- * {@link ProviderException} and set {@code retryable} accordingly, but do not retry internally. Implementations must
- * still use real connect/read timeouts, otherwise a cancelled attempt keeps its thread.
+ * <p>Timeout e retry são do engine ({@code ValidatorRunner}), não das implementações: reporte falhas com
+ * {@link ProviderException} e ajuste {@code retryable}, mas não faça retry internamente. As implementações ainda
+ * devem usar timeouts reais de conexão/leitura, senão uma tentativa cancelada mantém a thread presa.
  */
 public interface DataProvider {
 
 	String key();
 
-	/** Returns normalized data. Keep only the fields needed for decisions: the result is persisted in the node output. */
-	/** {@code config} is the tenant's enabled row for this provider; null columns mean the adapter's defaults. */
+	/** Devolve dados normalizados. Guarde só os campos necessários para decisões: o resultado é persistido na saída do nó. */
+	/** {@code config} é a linha habilitada do tenant para este provider; colunas nulas significam os padrões do adapter. */
 	Map<String, Object> fetch(ProviderConfig config, Map<String, Object> params);
 
-	/** Parameters as they identify a cache entry, so equivalent values (e.g. a formatted and a bare document) share one. Runs before {@code keyFields} is applied. */
+	/** Parâmetros como identificam uma entrada de cache, para que valores equivalentes (ex.: documento formatado e sem máscara) compartilhem uma só. Roda antes de aplicar {@code keyFields}. */
 	default Map<String, Object> cacheKeyParams(Map<String, Object> params) {
 		return params;
 	}
 
-	/** Starts a call. Sync providers keep the default; async ones return {@link ProviderResult.Pending}. */
+	/** Inicia uma chamada. Providers síncronos mantêm o padrão; os assíncronos devolvem {@link ProviderResult.Pending}. */
 	default ProviderResult start(ProviderConfig config, Map<String, Object> params) {
 		return new ProviderResult.Done(fetch(config, params));
 	}
 
 	/**
-	 * Starts a call whose answer may come back as a callback: {@code callback} carries the id and clear token the provider
-	 * must send back. Providers that support callbacks override this; the default ignores the handle.
+	 * Inicia uma chamada cuja resposta pode voltar por callback: {@code callback} traz o id e o token em claro que o provider
+	 * deve enviar de volta. Providers com suporte a callback sobrescrevem; o padrão ignora o handle.
 	 */
 	default ProviderResult start(ProviderConfig config, Map<String, Object> params, CallbackHandle callback) {
 		return start(config, params);
 	}
 
-	/** Normalizes a callback body to the same canonical shape as {@link #fetch}; throws {@link ProviderException} if unusable. */
+	/** Normaliza o corpo de um callback para o mesmo formato canônico de {@link #fetch}; lança {@link ProviderException} se for inutilizável. */
 	default Map<String, Object> normalizeCallback(ProviderConfig config, Map<String, Object> body) {
 		throw new UnsupportedOperationException(key() + " does not accept callbacks");
 	}
 
-	/** Checks a pending call. Only async providers implement it. */
+	/** Consulta uma chamada pendente. Só providers assíncronos implementam. */
 	default ProviderResult poll(ProviderConfig config, String externalRef) {
 		throw new UnsupportedOperationException(key() + " is not asynchronous");
 	}

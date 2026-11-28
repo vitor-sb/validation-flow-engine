@@ -2,24 +2,24 @@ package com.prevention.fraud.validationflow.application.execution.ports;
 
 import java.util.UUID;
 
-/** Port; every per-key operation is scoped by tenant. */
+/** Porta; toda operação por chave é filtrada por tenant. */
 public interface IdempotencyRepository {
 
-	/** Atomically claims (tenant, key); false if already claimed. */
+	/** Reserva (tenant, chave) de forma atômica; false se já estiver reservada. */
 	boolean claimIdempotency(String tenantId, String key, String requestHash, java.time.Duration lease);
 
-	/** The claim as (requestHash, executionId or null while the winner is still running). */
+	/** A reserva como (requestHash, executionId ou nulo enquanto o vencedor ainda executa). */
 	java.util.Optional<IdempotencyClaim> findIdempotency(String tenantId, String key);
 
 	void completeIdempotency(String tenantId, String key, UUID executionId);
 
-	/** Drops a claim whose execution never started (e.g. rejected input), so the key can be reused. */
+	/** Descarta uma reserva cuja execução nunca começou (ex.: entrada rejeitada), liberando a chave para reuso. */
 	void releaseIdempotency(String tenantId, String key);
 
-	/** Recovery only: deletes claims with no execution whose lease expired, across tenants; returns how many. */
+	/** Só para recovery: apaga reservas sem execução cujo lease venceu, em todos os tenants; devolve quantas. */
 	int deleteExpiredOrphanIdempotency();
 
-	/** Retention only: deletes claims created before the cutoff, across tenants, except live reservations (no execution, lease still valid); returns how many. */
+	/** Só para retenção: apaga reservas criadas antes do corte, em todos os tenants, exceto as reservas ativas (sem execução e lease ainda válido); devolve quantas. */
 	int deleteIdempotencyCreatedBefore(java.time.Instant cutoff);
 
 	record IdempotencyClaim(String requestHash, UUID executionId) {

@@ -11,7 +11,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import com.prevention.fraud.validationflow.application.execution.ports.IdempotencyRepository;
 import com.prevention.fraud.validationflow.application.execution.idempotency.IdempotencyRetentionService;
 
-/** Off unless `app.retention.idempotency` is set: how long a replay of an Idempotency-Key is honoured. */
+/** Desligado, a menos que {@code app.retention.idempotency} esteja definido: por quanto tempo o replay de uma Idempotency-Key é aceito. */
 @Configuration
 @EnableScheduling
 @ConditionalOnProperty("app.retention.idempotency")

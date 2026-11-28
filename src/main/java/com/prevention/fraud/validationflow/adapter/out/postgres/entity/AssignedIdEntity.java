@@ -10,7 +10,7 @@ import jakarta.persistence.PostLoad;
 import jakarta.persistence.PostPersist;
 import jakarta.persistence.Transient;
 
-/** Id assigned by the application: {@link Persistable} makes Spring Data INSERT without a prior SELECT. */
+/** Id definido pela aplicação: {@link Persistable} faz o Spring Data dar INSERT direto, sem SELECT antes. */
 @MappedSuperclass
 public abstract class AssignedIdEntity implements Persistable<UUID> {
 

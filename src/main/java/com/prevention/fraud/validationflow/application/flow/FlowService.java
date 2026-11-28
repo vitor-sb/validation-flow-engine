@@ -42,7 +42,7 @@ public class FlowService {
 		this.providers = providers;
 	}
 
-	/** One PROVIDER_DISABLED entry per node whose validator is backed by a provider that is disabled for the tenant. */
+	/** Uma entrada PROVIDER_DISABLED por nó cujo validator depende de um provider desabilitado para o tenant. */
 	@SuppressWarnings("unchecked")
 	public List<GraphValidator.GraphError> disabledProviders(String tenantId, Map<String, Object> graph) {
 		List<GraphValidator.GraphError> out = new java.util.ArrayList<>();
@@ -64,7 +64,7 @@ public class FlowService {
 		return out;
 	}
 
-	// ponytail: version = max+1 read then insert; a concurrent create of the same key hits the unique constraint (409 via RestExceptionHandler). Retry server-side if clients need it hidden.
+	// ponytail: versão = máximo+1 lido e depois inserido; um create concorrente da mesma chave bate na constraint única (409 via RestExceptionHandler). Faça retry no servidor se os clientes precisarem esconder isso.
 	public FlowDefinition createDraft(String tenantId, String createdBy, CreateFlow c) {
 		rejectOversized(c);
 		return repository.save(new FlowDefinition(UUID.randomUUID(), tenantId, c.flowKey(),
@@ -84,7 +84,7 @@ public class FlowService {
 		return repository.findById(tenantId, id).orElseThrow(FlowException::notFound);
 	}
 
-	/** Resolves the single ACTIVE version by flowKey when given, else by (userType, context). No tie-breaking. */
+	/** Resolve a única versão ACTIVE por flowKey, se informada, ou por (userType, context). Não há critério de desempate. */
 	public FlowDefinition resolveActive(String tenantId, String flowKey, String userType, String context) {
 		List<FlowDefinition> active = repository.findActive(tenantId, flowKey, userType, context);
 		if (active.isEmpty()) {
@@ -102,7 +102,7 @@ public class FlowService {
 				Math.min(Math.max(size, 1), 100));
 	}
 
-	/** DRAFT is edited in place; ACTIVE spawns a new DRAFT version; ARCHIVED is immutable. flowKey comes from the stored flow. */
+	/** DRAFT é editado no lugar; ACTIVE gera uma nova versão DRAFT; ARCHIVED é imutável. O flowKey vem do flow armazenado. */
 	public FlowDefinition update(String tenantId, String updatedBy, UUID id, CreateFlow c) {
 		rejectOversized(c);
 		FlowDefinition f = get(tenantId, id);
@@ -145,7 +145,7 @@ public class FlowService {
 		return get(tenantId, id);
 	}
 
-	/** Cross-flow composition: follows the ACTIVE version of each child (a child with no ACTIVE version is only checked at runtime). */
+	/** Composição entre flows: segue a versão ACTIVE de cada filho (filho sem versão ACTIVE só é verificado na execução). */
 	private List<GraphValidator.GraphError> subFlowProblems(String tenantId, FlowDefinition f) {
 		List<GraphValidator.GraphError> errors = new java.util.ArrayList<>();
 		subFlowProblems(tenantId, List.of(f.flowKey()), f.graphDefinition(), null, errors);

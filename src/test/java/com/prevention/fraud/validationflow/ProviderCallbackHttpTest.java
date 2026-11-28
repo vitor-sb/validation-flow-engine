@@ -38,7 +38,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Provider callbacks over HTTP with a fake provider: token, signature, idempotency, expiry and tenant isolation. */
+/** Callbacks de provider via HTTP com um provider falso: token, assinatura, idempotência, expiração e isolamento entre tenants. */
 @SpringBootTest(properties = "app.limits.max-body-bytes=2048")
 @AutoConfigureMockMvc
 @Import({ TestcontainersConfiguration.class, ProviderCallbackHttpTest.Fake.class })
@@ -150,7 +150,7 @@ class ProviderCallbackHttpTest {
 		mvc.perform(cb(new CallbackHandle(java.util.UUID.randomUUID(), "x"), "nope", "{}")).andExpect(status().isUnauthorized());
 		assertEquals("WAITING", exStatus(w));
 
-		// another tenant's call: its token does not open this one
+		// chamada de outro tenant: o token dela não abre esta
 		var other = startCall("cb-b", "C2", null);
 		var oh = LAST.get();
 		mvc.perform(cb(h, oh.token(), "{}")).andExpect(status().isUnauthorized());
@@ -176,7 +176,7 @@ class ProviderCallbackHttpTest {
 
 	@Test
 	void callbackAfterExpiryCancelOrDeadIs409() throws Exception {
-		// deadline passed before the sweeper ran
+		// prazo estourou antes de o sweeper rodar
 		var w = startCall("cb-a", "C4", null);
 		var h = LAST.get();
 		jdbc.update("UPDATE provider_call SET deadline = now() - interval '1 minute' WHERE id = ?", h.callId());
@@ -185,7 +185,7 @@ class ProviderCallbackHttpTest {
 		assertEquals("FAILED", callStatus(h));
 		mvc.perform(cb(h, h.token(), "{\"situacao\":\"ATIVA\"}")).andExpect(status().isConflict());
 
-		// execution cancelled while the call was in flight
+		// execução cancelada enquanto a chamada estava em andamento
 		var w2 = startCall("cb-a", "C5", null);
 		var h2 = LAST.get();
 		executions.cancel("cb-a", w2.id(), "x", "t");

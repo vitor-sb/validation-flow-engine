@@ -8,16 +8,16 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Document groups declared in a node's {@code config.params.documentGroups} (so they live in the flow snapshot, no global
- * registry). Group: {@code {name, condition?, items[]}}; item: {@code {document}} (required), {@code {oneOf:[..]}}
- * (alternatives, at least 2) and an optional {@code condition} on any item. A group without condition always applies.
+ * Grupos de documentos declarados em {@code config.params.documentGroups} de um nó (portanto ficam no snapshot do flow, sem
+ * registro global). Grupo: {@code {name, condition?, items[]}}; item: {@code {document}} (obrigatório), {@code {oneOf:[..]}}
+ * (alternativas, no mínimo 2) e um {@code condition} opcional em qualquer item. Grupo sem condição sempre se aplica.
  */
 public final class DocumentGroups {
 
 	private DocumentGroups() {
 	}
 
-	/** True when {@code groups} has a valid shape (conditions are checked with {@code validCondition}). */
+	/** Verdadeiro quando {@code groups} tem um formato válido (as condições são checadas com {@code validCondition}). */
 	public static boolean valid(Object groups, java.util.function.Predicate<Object> validCondition) {
 		if (!(groups instanceof List<?> gs) || gs.isEmpty()) {
 			return false;
@@ -43,8 +43,8 @@ public final class DocumentGroups {
 	}
 
 	/**
-	 * Evaluates every group against {@code ctx}. Output: {@code groups[{name, selected, observed}]} for all groups and
-	 * {@code documents[{group, kind: REQUIRED|ONE_OF, document | options}]} for what was effectively applied.
+	 * Avalia cada grupo contra {@code ctx}. Saída: {@code groups[{name, selected, observed}]} para todos os grupos e
+	 * {@code documents[{group, kind: REQUIRED|ONE_OF, document | options}]} para o que foi efetivamente aplicado.
 	 */
 	@SuppressWarnings("unchecked")
 	public static Map<String, Object> resolve(List<Map<String, Object>> groups, Map<String, Object> ctx) {

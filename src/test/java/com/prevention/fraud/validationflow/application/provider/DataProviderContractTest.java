@@ -14,7 +14,7 @@ class DataProviderContractTest {
 	private static final ProviderConfig CFG = new ProviderConfig("A", "fake", true, null, null, null, null, "u",
 			Instant.EPOCH);
 
-	/** Behaviour chosen by the "mode" param: sync, callback or poll. */
+	/** Comportamento escolhido pelo parâmetro "mode": sync, callback ou poll. */
 	private static final DataProvider FAKE = new DataProvider() {
 		public String key() {
 			return "fake";

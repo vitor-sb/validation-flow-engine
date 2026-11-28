@@ -58,7 +58,7 @@ class FlowExecutionTransitionsTest {
 				}
 			}
 		}
-		// WAITING can only leave through resume/cancel/timeOut
+		// WAITING só sai por resume/cancel/timeOut
 		for (var op : new String[] { "wait", "complete", "fail", "start" }) {
 			assertThrows(IllegalStateException.class, () -> OPS.get(op).apply(in(ExecutionStatus.WAITING)), op);
 		}

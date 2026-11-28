@@ -2,7 +2,7 @@ package com.prevention.fraud.validationflow.application.provider;
 
 import java.util.function.LongSupplier;
 
-/** Port for the async provider events worth counting; implemented outside application. */
+/** Porta para os eventos de provider assíncrono que vale contar; implementada fora de application. */
 public interface ProviderMetrics {
 
 	ProviderMetrics NONE = new ProviderMetrics() {
@@ -16,10 +16,10 @@ public interface ProviderMetrics {
 
 	void poll(String provider, String outcome);
 
-	/** Cache lookup result: hit, miss, expired, bypass or stale_fallback. */
+	/** Resultado da consulta ao cache: hit, miss, expired, bypass ou stale_fallback. */
 	void cache(String provider, String result);
 
-	/** Registers the gauges of PENDING and DEAD calls (all tenants), read lazily. */
+	/** Registra os gauges de chamadas PENDING e DEAD (todos os tenants), lidos sob demanda. */
 	void gauges(LongSupplier pending, LongSupplier dead);
 
 }

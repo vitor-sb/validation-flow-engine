@@ -51,7 +51,7 @@ class ProviderCallbackController {
 			});
 		}
 		catch (JacksonException e) {
-			// authentication comes first, so an unauthenticated caller learns nothing from a 400
+			// a autenticação vem primeiro, para que um chamador não autenticado não descubra nada por um 400
 			body = null;
 		}
 		var outcome = service.accept(callId, token, signature, raw, body);

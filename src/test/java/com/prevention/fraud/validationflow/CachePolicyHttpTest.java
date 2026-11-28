@@ -16,7 +16,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-/** Cache policy admin API: scope, validation, tenant isolation and audit (real Postgres). */
+/** API de administração de políticas de cache: escopo, validação, isolamento entre tenants e auditoria (Postgres real). */
 @SpringBootTest(properties = {
 		"app.security.api-keys[0].key=ca", "app.security.api-keys[0].tenant-id=cp-a", "app.security.api-keys[0].name=ops-a",
 		"app.security.api-keys[0].scopes=provider:read,provider:admin",
@@ -53,13 +53,13 @@ class CachePolicyHttpTest {
 				.andExpect(jsonPath("$[0].dataCategory").value("CUSTOM")).andExpect(jsonPath("$[0].owner").value("o"));
 		mvc.perform(get(URL).header("X-API-Key", "cb")).andExpect(jsonPath("$.length()").value(0));
 
-		// invalid: incomplete CUSTOM, unknown category, unknown provider
+		// inválido: CUSTOM incompleta, categoria desconhecida, provider desconhecido
 		putPolicy("ca", URL + "/other", "{\"dataCategory\":\"CUSTOM\",\"ttlSeconds\":60}").andExpect(status().isBadRequest());
 		putPolicy("ca", URL + "/other", "{\"dataCategory\":\"FOREVER\"}").andExpect(status().isBadRequest());
 		putPolicy("ca", "/api/v1/providers/nope/cache-policies/x", "{\"dataCategory\":\"REAL_TIME\"}").andExpect(status().isNotFound());
 		mvc.perform(get(URL).header("X-API-Key", "ca")).andExpect(jsonPath("$.length()").value(1));
 
-		// keyFields: valid, omitted (null), invalid; tenant isolation
+		// keyFields: válido, omitido (null), inválido; isolamento entre tenants
 		putPolicy("ca", URL + "/kf", "{\"dataCategory\":\"LOW_VOLATILITY\",\"keyFields\":[\"cnpj\"]}")
 				.andExpect(status().isOk()).andExpect(jsonPath("$.keyFields[0]").value("cnpj"));
 		mvc.perform(get(URL).header("X-API-Key", "ca")).andExpect(jsonPath("$[?(@.operation=='kf')].keyFields[0]").value("cnpj"));

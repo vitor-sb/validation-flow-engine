@@ -36,7 +36,7 @@ public class JpaProviderConfigRepository implements ProviderConfigRepository {
 		return configs.findByIdTenantId(tenantId).stream().map(ProviderConfigMapper::toDomain).toList();
 	}
 
-	/** Writes the row and its audit entry in one transaction. Details hold the reference to the secret, never a secret. */
+	/** Grava a linha e a entrada de auditoria na mesma transação. Os detalhes guardam a referência ao segredo, nunca o segredo. */
 	@Override
 	@Transactional
 	public void save(ProviderConfig config) {

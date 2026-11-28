@@ -43,7 +43,7 @@ class HeadScopeTest {
 	@Autowired
 	MockMvc mvc;
 
-	// HEAD is served by the GET handlers, so scope rules must cover it too
+	// HEAD é atendido pelos handlers de GET, então as regras de escopo também precisam cobri-lo
 	@Test
 	void headRequiresTheSameScopeAsGet() throws Exception {
 		mvc.perform(head("/api/v1/executions/" + java.util.UUID.randomUUID()).header("X-API-Key", "exec-only"))

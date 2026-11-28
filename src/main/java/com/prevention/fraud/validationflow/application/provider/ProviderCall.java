@@ -8,7 +8,7 @@ import java.time.Instant;
 import java.util.HexFormat;
 import java.util.UUID;
 
-/** A provider call waiting for an answer. Only the hash of the callback token is kept. */
+/** Chamada a um provider aguardando resposta. Só o hash do token de callback é guardado. */
 public record ProviderCall(UUID id, String tenantId, UUID executionId, String nodeId, String providerKey,
 		String externalRef, ProviderResult.Mode mode, Status status, int attempts, Instant nextPollAt, Instant deadline,
 		String callbackTokenHash, Instant createdAt, Instant updatedAt, String reason) {
@@ -30,13 +30,13 @@ public record ProviderCall(UUID id, String tenantId, UUID executionId, String no
 		return withState(status, attempts, nextPollAt, now, null);
 	}
 
-	/** {@code reason} says why the call is FAILED or DEAD; null for the other states. */
+	/** {@code reason} diz por que a chamada está FAILED ou DEAD; nulo nos demais estados. */
 	public ProviderCall withState(Status status, int attempts, Instant nextPollAt, Instant now, String reason) {
 		return new ProviderCall(id, tenantId, executionId, nodeId, providerKey, externalRef, mode, status, attempts,
 				nextPollAt, deadline, callbackTokenHash, createdAt, now, reason);
 	}
 
-	/** A new random token; the caller hands it to the provider and must not persist it. */
+	/** Um novo token aleatório; o chamador o entrega ao provider e não deve persisti-lo. */
 	public static String newToken() {
 		var b = new byte[32];
 		RANDOM.nextBytes(b);

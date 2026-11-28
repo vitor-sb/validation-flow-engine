@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Resolves a provider's config with a short per-process cache; a missing row or {@code enabled=false} counts as disabled. */
+/** Resolve a configuração de um provider com um cache curto por processo; linha ausente ou {@code enabled=false} conta como desabilitado. */
 public class ProviderConfigService {
 
 	private record Entry(Optional<ProviderConfig> config, Instant loadedAt) {
@@ -24,7 +24,7 @@ public class ProviderConfigService {
 		this.clock = clock;
 	}
 
-	/** Empty when the provider is disabled for the tenant. */
+	/** Vazio quando o provider está desabilitado para o tenant. */
 	public Optional<ProviderConfig> resolve(String tenantId, String providerKey) {
 		var now = clock.instant();
 		var entry = cache.compute(key(tenantId, providerKey), (k, old) ->
@@ -33,7 +33,7 @@ public class ProviderConfigService {
 		return entry.config();
 	}
 
-	/** Persists the row (the repository audits it) and drops the cached entry, so this process sees it at once. */
+	/** Persiste a linha (o repositório audita) e descarta a entrada em cache, para este processo enxergar a mudança na hora. */
 	public ProviderConfig save(ProviderConfig config) {
 		var saved = new ProviderConfig(config.tenantId(), config.providerKey(), config.enabled(), config.baseUrl(),
 				config.connectTimeoutMs(), config.readTimeoutMs(), config.credentialsRef(), config.callbackSecretRef(), config.updatedBy(), clock.instant());
@@ -46,7 +46,7 @@ public class ProviderConfigService {
 		return repository.findAll(tenantId);
 	}
 
-	/** Drops the cached entry so the next resolve reads the database. */
+	/** Descarta a entrada em cache para a próxima consulta ler do banco. */
 	public void invalidate(String tenantId, String providerKey) {
 		cache.remove(key(tenantId, providerKey));
 	}

@@ -27,7 +27,7 @@ import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
-/** POST /executions answers 202 for WAITING and 201 otherwise (standalone: no auth, no database). */
+/** POST /executions responde 202 para WAITING e 201 nos demais casos (isolado: sem auth, sem banco). */
 class ExecutionAcceptedTest {
 
 	private static final String BODY = "{\"userType\":\"PF\",\"context\":\"C\",\"inputData\":{}}";

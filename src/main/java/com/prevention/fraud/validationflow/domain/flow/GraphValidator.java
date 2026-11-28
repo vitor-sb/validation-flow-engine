@@ -12,8 +12,8 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * Structural validation of a flow graph: {@code startNodeId}, {@code nodes} by id, each node with
- * {@code type}, {@code config} and ordered {@code transitions[{to, condition}]}. Pure, no persistence.
+ * Validação estrutural de um grafo de flow: {@code startNodeId}, {@code nodes} por id, cada nó com
+ * {@code type}, {@code config} e {@code transitions[{to, condition}]} em ordem. Puro, sem persistência.
  */
 public class GraphValidator {
 
@@ -54,7 +54,7 @@ public class GraphValidator {
 		this.maxTransitions = maxTransitions;
 	}
 
-	/** Size limits only (cheap); also used on create/update, where drafts may still be structurally invalid. */
+	/** Só limites de tamanho (barato); também usado em create/update, onde rascunhos ainda podem ter estrutura inválida. */
 	public List<GraphError> checkSize(Map<String, Object> graph) {
 		Map<String, Map<String, Object>> nodes = nodes(graph);
 		long transitions = nodes.values().stream().mapToLong(n -> list(n.get("transitions")).size()).sum();
@@ -68,7 +68,7 @@ public class GraphValidator {
 	public List<GraphError> validate(Map<String, Object> graph) {
 		List<GraphError> tooLarge = checkSize(graph);
 		if (!tooLarge.isEmpty()) {
-			return tooLarge; // don't walk an oversized graph
+			return tooLarge; // não percorre um grafo grande demais
 		}
 		List<GraphError> errors = new ArrayList<>();
 		Map<String, Map<String, Object>> nodes = nodes(graph);
@@ -78,14 +78,14 @@ public class GraphValidator {
 		if (start != null) {
 			checkReachability(start, nodes, edges, errors);
 		}
-		// ponytail: cycles are always rejected (DAG only in the MVP)
+		// ponytail: ciclos são sempre rejeitados (só DAG no MVP)
 		if (hasCycle(edges)) {
 			errors.add(err("CYCLE_DETECTED", null, "graph contains a cycle"));
 		}
 		return errors;
 	}
 
-	/** Returns the start node id, or null (with an error recorded) when it is not a valid START node. */
+	/** Devolve o id do nó inicial, ou nulo (com um erro registrado) quando não é um nó START válido. */
 	private static String checkStart(Map<String, Object> graph, Map<String, Map<String, Object>> nodes,
 			List<GraphError> errors) {
 		Object start = graph == null ? null : graph.get("startNodeId");
@@ -100,7 +100,7 @@ public class GraphValidator {
 		return s;
 	}
 
-	/** Checks type, config and transitions of one node; returns its valid transition targets. */
+	/** Valida tipo, config e transições de um nó; devolve seus destinos de transição válidos. */
 	private List<String> checkNode(String id, Map<String, Object> node, Map<String, Map<String, Object>> nodes,
 			List<GraphError> errors) {
 		Object type = node.get("type");
@@ -160,7 +160,7 @@ public class GraphValidator {
 	}
 
 	private static boolean hasCycle(Map<String, List<String>> edges) {
-		Map<String, Integer> state = new HashMap<>(); // 1 = in progress, 2 = done
+		Map<String, Integer> state = new HashMap<>(); // 1 = em andamento, 2 = concluído
 		return edges.keySet().stream().anyMatch(id -> cyclic(id, edges, state));
 	}
 

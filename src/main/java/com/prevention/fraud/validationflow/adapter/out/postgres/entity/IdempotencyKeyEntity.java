@@ -9,7 +9,7 @@ import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
-/** Read-only view for lookups; every write goes through the native queries in {@code IdempotencyKeyJpaRepository}. */
+/** Visão somente leitura para consultas; toda escrita passa pelas queries nativas do {@code IdempotencyKeyJpaRepository}. */
 @Entity
 @Table(name = "idempotency_key")
 public class IdempotencyKeyEntity {

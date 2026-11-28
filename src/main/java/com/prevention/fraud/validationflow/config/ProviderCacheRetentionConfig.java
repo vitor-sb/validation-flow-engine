@@ -11,7 +11,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 
 import com.prevention.fraud.validationflow.application.provider.ProviderCacheRepository;
 
-/** Off unless `app.retention.provider-cache` (the grace after `valid_until`) is set; stale fallback can use an entry only within it. */
+/** Desligado, a menos que {@code app.retention.provider-cache} (a tolerância após {@code valid_until}) esteja definido; o fallback de cache vencido só usa uma entrada dentro dela. */
 @Configuration
 @EnableScheduling
 @ConditionalOnProperty("app.retention.provider-cache")

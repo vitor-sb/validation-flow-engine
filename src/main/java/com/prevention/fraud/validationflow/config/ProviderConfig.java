@@ -19,7 +19,7 @@ import com.prevention.fraud.validationflow.application.provider.ProviderConfigSe
 import com.prevention.fraud.validationflow.application.validator.ProviderBackedValidator;
 import com.prevention.fraud.validationflow.application.validator.ValidatorStrategy;
 
-/** Wires external data providers as validators. Each is enabled per tenant in {@code provider_config}; no row means no outbound call. */
+/** Registra os providers de dados externos como validators. Cada um é habilitado por tenant em {@code provider_config}; sem linha, não há chamada externa. */
 @Configuration
 class ProviderConfig {
 
@@ -48,14 +48,14 @@ class ProviderConfig {
 	}
 
 	/**
-	 * One RestClient per distinct (baseUrl, timeouts): a changed row maps to a new key and so to a rebuilt client.
-	 * Real socket timeouts so a cancelled attempt does not keep its thread; keep read below the node timeout.
+	 * Um RestClient por combinação (baseUrl, timeouts): linha alterada gera nova chave e, portanto, um client novo.
+	 * Usa timeouts reais de socket para que uma tentativa cancelada não prenda a thread; mantenha o read abaixo do timeout do nó.
 	 */
 	private static Function<com.prevention.fraud.validationflow.application.provider.ProviderConfig, RestClient> clients(
 			String defaultUrl, int defaultConnectMs, int defaultReadMs) {
 		record Settings(String baseUrl, int connectMs, int readMs) {
 		}
-		// ponytail: stale entries are never evicted; fine while rows change rarely, add a size cap if they churn
+		// ponytail: entradas antigas nunca são removidas; ok enquanto as linhas mudam pouco, coloque um limite de tamanho se mudarem muito
 		var cache = new ConcurrentHashMap<Settings, RestClient>();
 		return c -> cache.computeIfAbsent(new Settings(c.baseUrl() != null ? c.baseUrl() : defaultUrl,
 				c.connectTimeoutMs() != null ? c.connectTimeoutMs() : defaultConnectMs,

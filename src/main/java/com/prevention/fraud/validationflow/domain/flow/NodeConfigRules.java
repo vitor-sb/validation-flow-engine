@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
-/** Per-node {@code config} rules of {@link GraphValidator}, one method per rule; error codes are the contract. */
+/** Regras de {@code config} por nó do {@link GraphValidator}, um método por regra; os códigos de erro são o contrato. */
 class NodeConfigRules {
 
 	private static final Set<String> COMPARISONS = Set.of("EQUALS", "NOT_EQUALS", "GREATER_THAN",

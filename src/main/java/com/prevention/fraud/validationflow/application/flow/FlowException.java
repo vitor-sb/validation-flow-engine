@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.prevention.fraud.validationflow.domain.flow.GraphValidator.GraphError;
 
-/** Business failures of flow operations; mapped to HTTP by the REST adapter. */
+/** Falhas de negócio das operações de flow; o adapter REST as converte em HTTP. */
 public class FlowException extends RuntimeException {
 
 	public enum Kind { NOT_FOUND, CONFLICT, INVALID, INVALID_CONFIGURATION, INVALID_INPUT, EXECUTION_NOT_FOUND }

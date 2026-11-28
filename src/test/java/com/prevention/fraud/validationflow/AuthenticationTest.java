@@ -61,7 +61,7 @@ class AuthenticationTest {
 
 	@Test
 	void sufficientScopePassesAuthorization() throws Exception {
-		// No controller exists yet, so passing authorization surfaces as 404/405 rather than 401/403.
+		// Ainda não existe controller, então passar na autorização aparece como 404/405 em vez de 401/403.
 		mvc.perform(post("/api/v1/flows").header("X-API-Key", "admin-key")).andExpect(status().is4xxClientError())
 				.andExpect(result -> {
 					int s = result.getResponse().getStatus();

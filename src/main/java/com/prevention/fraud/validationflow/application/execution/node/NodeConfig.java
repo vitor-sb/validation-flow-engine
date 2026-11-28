@@ -5,14 +5,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Typed view of a node's {@code config} in the snapshot. {@code raw} is the untouched dynamic config, still what
- * validators receive and what the END node persists.
+ * Visão tipada do {@code config} de um nó no snapshot. {@code raw} é a config dinâmica intocada, que ainda é o que
+ * os validators recebem e o que o nó END persiste.
  */
 public record NodeConfig(Duration timeout, String validatorType, RetryPolicy retryPolicy, Integer maxDepth, String flowKey,
 		Map<String, String> inputMapping, Map<String, String> outputMapping, List<Map<String, Object>> documentGroups,
 		Map<String, Object> raw) {
 
-	/** {@code backoffExponential}: delay doubles per attempt (capped by the runner) instead of staying fixed. */
+	/** {@code backoffExponential}: o atraso dobra a cada tentativa (limitado pelo runner) em vez de ficar fixo. */
 	public record RetryPolicy(int maxAttempts, Duration delay, boolean backoffExponential) {
 	}
 

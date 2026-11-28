@@ -16,10 +16,10 @@ public class ProviderCache {
 
 	private static final Logger log = LoggerFactory.getLogger(ProviderCache.class);
 
-	/** Operation of a node that declares none. */
+	/** Operação de um nó que não declara nenhuma. */
 	public static final String OPERATION = "default";
 
-	/** The operation a node's config declares, or {@link #OPERATION}. */
+	/** A operação declarada na config do nó, ou {@link #OPERATION}. */
 	public static String operationOf(Map<String, ?> nodeConfig) {
 		return nodeConfig.get("operation") instanceof String o ? o : OPERATION;
 	}
@@ -27,14 +27,14 @@ public class ProviderCache {
 	public static final String HIT = "HIT", MISS = "MISS", EXPIRED = "EXPIRED", BYPASS = "BYPASS", DISABLED = "DISABLED",
 			STALE_FALLBACK = "STALE_FALLBACK";
 
-	/** Outcome of a lookup: {@code entry} is set only for HIT and EXPIRED. */
+	/** Resultado da consulta: {@code entry} só é preenchido para HIT e EXPIRED. */
 	public record Lookup(String status, ProviderCacheEntry entry) {
 
 		public boolean hit() {
 			return HIT.equals(status);
 		}
 
-		/** Copy of {@code out} with {@code cacheStatus}, {@code cacheOperation}, {@code cacheAgeSeconds} and (when one applied) {@code cachePolicy}. */
+		/** Cópia de {@code out} com {@code cacheStatus}, {@code cacheOperation}, {@code cacheAgeSeconds} e, quando houve, {@code cachePolicy}. */
 		public Map<String, Object> tag(Map<String, Object> out, String operation, String policy, Instant now) {
 			Map<String, Object> tagged = new LinkedHashMap<>(out);
 			tagged.put("cacheStatus", status);
@@ -64,7 +64,7 @@ public class ProviderCache {
 		this(repository, policies, negativeTtl, metrics, Map.of());
 	}
 
-	/** @param providers by key; each one may normalize the parameters that identify an entry ({@link DataProvider#cacheKeyParams}) */
+	/** @param providers por chave; cada um pode normalizar os parâmetros que identificam uma entrada ({@link DataProvider#cacheKeyParams}) */
 	public ProviderCache(ProviderCacheRepository repository, CachePolicyService policies, Duration negativeTtl,
 			ProviderMetrics metrics, Map<String, DataProvider> providers) {
 		this.providers = providers;
@@ -74,14 +74,14 @@ public class ProviderCache {
 		this.negativeTtl = negativeTtl;
 	}
 
-	/** Hash of the canonical parameters; the clear values are never stored. */
+	/** Hash dos parâmetros canônicos; os valores em claro nunca são guardados. */
 	public static String requestKey(Map<String, ?> params) {
 		return CanonicalHash.sha256(params);
 	}
 
 	/**
-	 * Hash of the (adapter-normalized) parameters named by the policy's {@code keyFields} (all of them when null). Empty, with a warning
-	 * naming the field (never the value), when a key field is missing: a partial key is never built.
+	 * Hash dos parâmetros (já normalizados pelo adapter) indicados em {@code keyFields} da política (todos, se nulo). Devolve vazio, com um
+	 * aviso que cita o campo (nunca o valor), se faltar algum campo da chave: uma chave parcial nunca é montada.
 	 */
 	private Optional<String> keyOf(String providerKey, String operation, ProviderCachePolicy policy, Map<String, ?> raw) {
 		var provider = providers.get(providerKey);
@@ -112,7 +112,7 @@ public class ProviderCache {
 			.flatMap(k -> repository.findEntry(tenantId, providerKey, operation, k));
 	}
 
-	/** BYPASS skips the read (the fresh answer still refreshes the entry); no policy means DISABLED. */
+	/** BYPASS pula a leitura (a resposta nova ainda atualiza a entrada); sem política, o status é DISABLED. */
 	public Lookup lookup(String tenantId, String providerKey, String operation, Map<String, ?> params, boolean bypass,
 			Instant now) {
 		if (bypass) {
@@ -138,8 +138,8 @@ public class ProviderCache {
 	}
 
 	/**
-	 * The stored answer to serve, flagged STALE_FALLBACK, when the provider failed for good: only if a policy allows
-	 * {@code fallbackOnErrorAllowed} and an entry (valid or expired) exists. The caller must record the failure reason.
+	 * A resposta guardada para servir, marcada como STALE_FALLBACK, quando o provider falhou de vez: só se a política permitir
+	 * {@code fallbackOnErrorAllowed} e existir uma entrada (válida ou vencida). O chamador deve registrar o motivo da falha.
 	 */
 	public Optional<Lookup> staleFallback(String tenantId, String providerKey, String operation, Map<String, ?> params) {
 		var policy = policies.resolve(tenantId, providerKey, operation).filter(ProviderCachePolicy::fallbackOnErrorAllowed);
@@ -153,8 +153,8 @@ public class ProviderCache {
 	}
 
 	/**
-	 * Stores the response only when a cacheable policy applies to (tenant, provider, operation); returns the applied
-	 * policy label, or null when nothing was stored. A {@code found:false} answer lives at most {@code negativeTtl}.
+	 * Guarda a resposta só se uma política cacheável valer para (tenant, provider, operation); devolve o rótulo da
+	 * política aplicada, ou nulo se nada foi guardado. Uma resposta {@code found:false} vive no máximo {@code negativeTtl}.
 	 */
 	public String store(String tenantId, String providerKey, String operation, Map<String, ?> params,
 			Map<String, Object> response, Instant now) {

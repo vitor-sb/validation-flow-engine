@@ -15,7 +15,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/** Resolves {@code X-API-Key} into a {@link TenantPrincipal} with one {@code SCOPE_*} authority per scope. */
+/** Converte o {@code X-API-Key} em um {@link TenantPrincipal} com uma autoridade {@code SCOPE_*} por escopo. */
 class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
 
 	static final String HEADER = "X-API-Key";
@@ -31,8 +31,8 @@ class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
 			throws ServletException, IOException {
 		String key = request.getHeader(HEADER);
 		if (key != null && !key.isEmpty()) {
-			// ponytail: linear scan over configured keys, index by key hash if the list grows.
-			// Blank configured keys never match; MessageDigest.isEqual compares in constant time.
+			// ponytail: busca linear nas chaves configuradas; indexe por hash da chave se a lista crescer.
+			// Chaves configuradas em branco nunca casam; MessageDigest.isEqual compara em tempo constante.
 			byte[] given = key.getBytes(StandardCharsets.UTF_8);
 			properties.apiKeys().stream().filter(k -> k.key() != null && !k.key().isEmpty()
 					&& MessageDigest.isEqual(given, k.key().getBytes(StandardCharsets.UTF_8))).findFirst().ifPresent(k -> {

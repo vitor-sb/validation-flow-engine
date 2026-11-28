@@ -95,7 +95,7 @@ class FlowController {
 	@ApiResponse(responseCode = "400", ref = "#/components/responses/BadRequest")
 	@ApiResponse(responseCode = "409", ref = "#/components/responses/Conflict")
 	FlowResponse create(@AuthenticationPrincipal TenantPrincipal principal, @Valid @RequestBody CreateFlowRequest r) {
-		// ponytail: principal carries only the tenant, so createdBy is the tenant until credentials have a subject
+		// ponytail: o principal só carrega o tenant, então createdBy é o tenant até as credenciais terem um subject
 		return toResponse(service.createDraft(principal.tenantId(), principal.tenantId(),
 				new FlowService.CreateFlow(r.flowKey(), r.userType(), r.context(), r.displayName(),
 						r.description(), r.graphDefinition(), contract(r.inputContract()), r.metadata())));

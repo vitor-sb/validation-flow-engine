@@ -40,7 +40,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Dead letter: FAILED/expired/cancelled calls become DEAD with a reason, listing, retry and tenant isolation. */
+/** Dead letter: chamadas FAILED/expiradas/canceladas viram DEAD com um motivo; listagem, retry e isolamento entre tenants. */
 @SpringBootTest(properties = {
 		"app.security.api-keys[0].key=dl-a", "app.security.api-keys[0].tenant-id=dl-ta",
 		"app.security.api-keys[0].scopes=provider:admin",

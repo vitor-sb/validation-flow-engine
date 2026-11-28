@@ -15,7 +15,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-// Skipped (not failed) when Docker is absent; CI with Docker runs it.
+// Ignorado (não falha) quando o Docker não está disponível; o CI com Docker executa.
 @Testcontainers(disabledWithoutDocker = true)
 class MigrationsTest {
 
@@ -40,8 +40,8 @@ class MigrationsTest {
 			assertEquals(1, rs.getInt(1));
 
 			s.execute(String.format(FLOW, 1, "ACTIVE"));
-			assertThrows(SQLException.class, () -> s.execute(String.format(FLOW, 1, "DRAFT"))); // unique version
-			assertThrows(SQLException.class, () -> s.execute(String.format(FLOW, 2, "ACTIVE"))); // 2nd ACTIVE
+			assertThrows(SQLException.class, () -> s.execute(String.format(FLOW, 1, "DRAFT"))); // versão única
+			assertThrows(SQLException.class, () -> s.execute(String.format(FLOW, 2, "ACTIVE"))); // 2º ACTIVE
 			s.execute(String.format(FLOW, 3, "DRAFT"));
 		}
 	}

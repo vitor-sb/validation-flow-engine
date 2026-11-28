@@ -41,7 +41,7 @@ class FlowConfig {
 	ExecutionService executionService(FlowService flows, ExecutionRepository repository, ValidatorRegistry registry,
 			io.micrometer.core.instrument.MeterRegistry meters, ObjectProvider<DataProvider> providers,
 			ProviderConfigService providerConfigs, ProviderCallRepository calls, ProviderCache cache,
-			// caps threads stuck in validators that ignore interrupt; size to expected concurrent timed validators
+			// limita as threads presas em validators que ignoram interrupção; dimensione pelo número esperado de validators com timeout simultâneos
 			@org.springframework.beans.factory.annotation.Value("${app.validators.max-threads:64}") int maxThreads,
 			@org.springframework.beans.factory.annotation.Value("${app.validators.queue-capacity:128}") int queueCapacity) {
 		var runner = new ValidatorRunner(new MicrometerExecutionMetrics(meters), maxThreads, queueCapacity);
@@ -93,7 +93,7 @@ class FlowConfig {
 
 	@Bean
 	IdempotentExecutionService idempotentExecutionService(ExecutionService executions, IdempotencyRepository repository,
-			// must exceed the longest possible execution, or a live run could be taken over
+			// deve ser maior que a execução mais longa possível; senão uma execução ainda ativa poderia ser assumida por outra instância
 			@org.springframework.beans.factory.annotation.Value("${app.idempotency.lease:PT1H}") java.time.Duration lease) {
 		return new IdempotentExecutionService(executions, repository, lease);
 	}

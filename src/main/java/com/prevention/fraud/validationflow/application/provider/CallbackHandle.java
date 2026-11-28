@@ -2,6 +2,6 @@ package com.prevention.fraud.validationflow.application.provider;
 
 import java.util.UUID;
 
-/** What a provider needs to call back: the call id and the clear token (kept only as a hash by the engine). */
+/** O que o provider precisa para chamar de volta: o id da chamada e o token em claro (o engine guarda só o hash). */
 public record CallbackHandle(UUID callId, String token) {
 }

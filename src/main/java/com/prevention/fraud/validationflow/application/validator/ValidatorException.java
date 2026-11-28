@@ -1,8 +1,8 @@
 package com.prevention.fraud.validationflow.application.validator;
 
 /**
- * Thrown by a {@link ValidatorStrategy} to report a failure; only {@code retryable} ones are retried. The message is
- * persisted as is (node_execution/flow_execution error_info) and logged, so it MUST NOT contain credentials or input data.
+ * Lançada por um {@link ValidatorStrategy} para reportar falha; só as {@code retryable} sofrem retry. A mensagem é
+ * persistida como está (error_info de node_execution/flow_execution) e logada, então NÃO PODE conter credenciais nem dados de entrada.
  */
 public class ValidatorException extends RuntimeException {
 

@@ -24,14 +24,14 @@ import com.prevention.fraud.validationflow.application.provider.ProviderExceptio
 import com.prevention.fraud.validationflow.application.provider.ProviderMetrics;
 import com.prevention.fraud.validationflow.application.validator.ProviderBackedValidator;
 
-/** Accepts a provider's callback for a pending call and resumes the waiting execution with the normalized result. */
+/** Aceita o callback de um provider para uma chamada pendente e retoma a execução em espera com o resultado normalizado. */
 public class ProviderCallbackService {
 
 	private static final Logger log = LoggerFactory.getLogger(ProviderCallbackService.class);
 
 	public enum Outcome { UNAUTHORIZED, ACCEPTED, DUPLICATE }
 
-	/** Hash compared when the call does not exist, so a missing call costs the same as a wrong token. */
+	/** Hash comparado quando a chamada não existe, para que uma chamada inexistente custe o mesmo que um token errado. */
 	private static final byte[] DUMMY = ProviderCall.hashToken("none").getBytes(StandardCharsets.UTF_8);
 
 	private final ProviderCallRepository calls;
@@ -57,8 +57,8 @@ public class ProviderCallbackService {
 	}
 
 	/**
-	 * {@code rawBody} is what the signature covers; {@code body} is its parsed form. UNAUTHORIZED never says whether the
-	 * call exists. A call that is DEAD/FAILED, expired, or whose execution moved on is a 409.
+	 * {@code rawBody} é o que a assinatura cobre; {@code body} é a versão já parseada. UNAUTHORIZED nunca revela se a
+	 * chamada existe. Uma chamada DEAD/FAILED, expirada ou cuja execução já seguiu em frente dá 409.
 	 */
 	public Outcome accept(UUID callId, String token, String signature, byte[] rawBody, Map<String, Object> body) {
 		var call = calls.findById(callId).orElse(null);
@@ -111,9 +111,9 @@ public class ProviderCallbackService {
 	}
 
 	/**
-	 * Resumes the waiting execution with an already normalized result and marks the call COMPLETED; 409 (call FAILED) if it
-	 * can no longer resume. If an earlier attempt resumed the execution but crashed before marking the call, the retry finds
-	 * the call id in the node output and just finishes the bookkeeping.
+	 * Retoma a execução em espera com um resultado já normalizado e marca a chamada como COMPLETED; 409 (chamada FAILED) se não
+	 * puder mais retomar. Se uma tentativa anterior retomou a execução mas caiu antes de marcar a chamada, o retry encontra
+	 * o id da chamada na saída do nó e só conclui o registro.
 	 */
 	public Outcome complete(ProviderCall call, Map<String, Object> data) {
 		var execution = executions.get(call.tenantId(), call.executionId());
@@ -123,7 +123,7 @@ public class ProviderCallbackService {
 			executions.resumeWithProviderResult(call.tenantId(), call.executionId(), call.nodeId(), call.id(), data, success);
 		}
 		catch (FlowException e) {
-			// lost a race with a duplicate callback, or the execution expired/was cancelled before the answer arrived
+			// perdeu a corrida para um callback duplicado, ou a execução expirou/foi cancelada antes da resposta chegar
 			if (calls.findById(call.id()).orElse(call).status() == ProviderCall.Status.COMPLETED) {
 				return Outcome.DUPLICATE;
 			}
@@ -146,7 +146,7 @@ public class ProviderCallbackService {
 		return output != null && call.id().toString().equals(output.get("callId"));
 	}
 
-	/** Best effort: the execution already moved on, so a cache problem must not undo or fail the completion. */
+	/** Melhor esforço: a execução já seguiu em frente, então um problema de cache não pode desfazer nem falhar a conclusão. */
 	private void storeInCache(ProviderCall call, Map<String, Object> inputData, Map<String, Object> nodeConfig, Map<String, Object> data) {
 		try {
 			var query = ProviderBackedValidator.query(call.nodeId(), nodeConfig.get("query"), inputData);

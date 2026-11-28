@@ -22,7 +22,7 @@ import jakarta.persistence.PostPersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
-/** Row of flow_definition; the id is assigned by the application, so {@link Persistable} avoids a SELECT before INSERT. */
+/** Linha de flow_definition; o id é definido pela aplicação, então {@link Persistable} evita um SELECT antes do INSERT. */
 @Entity
 @Table(name = "flow_definition")
 public class FlowDefinitionEntity implements Persistable<UUID> {

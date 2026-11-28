@@ -11,8 +11,8 @@ import com.prevention.fraud.validationflow.domain.execution.ExecutionStatus;
 import com.prevention.fraud.validationflow.domain.execution.FlowExecution;
 
 /**
- * After a WAITING execution ends (cancelled, expired), ends the WAITING parent and children linked to it, transitively,
- * so a sub-flow pair is never left half-waiting. Only WAITING neighbours are touched; the optimistic lock decides races.
+ * Depois que uma execução WAITING termina (cancelada, expirada), encerra o pai e os filhos WAITING ligados a ela, de forma transitiva,
+ * para que um par de sub-flows nunca fique meio parado. Só vizinhos WAITING são tocados; o lock otimista decide as corridas.
  */
 public class WaitCascade {
 
@@ -22,7 +22,7 @@ public class WaitCascade {
 		this.repository = repository;
 	}
 
-	/** {@code end} receives the neighbour and whether it is the parent (true) or a child (false). */
+	/** {@code end} recebe o vizinho e se ele é o pai (true) ou um filho (false). */
 	public void propagate(FlowExecution origin, String event, BiFunction<FlowExecution, Boolean, FlowExecution> end,
 			Runnable count) {
 		visit(origin, event, end, count, new HashSet<>(Set.of(origin.id())));

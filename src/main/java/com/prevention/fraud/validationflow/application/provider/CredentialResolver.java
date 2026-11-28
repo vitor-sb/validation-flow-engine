@@ -1,9 +1,9 @@
 package com.prevention.fraud.validationflow.application.provider;
 
-/** Turns a stored credentials reference into the secret. The reference is never the secret itself. */
+/** Converte a referência de credencial armazenada no segredo correspondente. A referência nunca é o segredo em si. */
 public interface CredentialResolver {
 
-	/** @throws ProviderException {@code PROVIDER_MISCONFIGURED} (not retryable) when the reference cannot be resolved */
+	/** @throws ProviderException {@code PROVIDER_MISCONFIGURED} (não retentável) quando a referência não pode ser resolvida */
 	String resolve(String ref);
 
 }

@@ -17,7 +17,7 @@ import com.prevention.fraud.validationflow.application.flow.ports.FlowRepository
 
 import tools.jackson.databind.json.JsonMapper;
 
-/** Minimal non-web Spring context (JPA + Flyway + the postgres adapter) for repository tests that build their own objects. */
+/** Contexto Spring mínimo, sem web (JPA + Flyway + adapter do postgres), para testes de repositório que montam os próprios objetos. */
 final class JpaTestContext {
 
 	@org.springframework.boot.test.context.TestConfiguration

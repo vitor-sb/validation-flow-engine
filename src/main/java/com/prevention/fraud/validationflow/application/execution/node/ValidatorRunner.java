@@ -20,12 +20,12 @@ import java.util.concurrent.TimeoutException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Invokes a validator with timeout, retry and backoff; reports every attempt through an {@link AttemptRecorder}. */
+/** Invoca um validator com timeout, retry e backoff; reporta cada tentativa a um {@link AttemptRecorder}. */
 public class ValidatorRunner {
 
 	private static final Logger log = LoggerFactory.getLogger(ValidatorRunner.class);
 
-	/** Receives one call per attempt, so the caller can persist one node_execution row each. */
+	/** Recebe uma chamada por tentativa, para o chamador persistir uma linha de node_execution para cada. */
 	@FunctionalInterface
 	public interface AttemptRecorder {
 
@@ -38,8 +38,8 @@ public class ValidatorRunner {
 
 	private final ExecutionMetrics meters;
 
-	// only used when a node has config.timeout. Bounded: a validator that ignores interrupt keeps its thread, so
-	// without a cap hung validators could exhaust the JVM. Daemon threads so they never block shutdown.
+	// usado só quando o nó tem config.timeout. Limitado: um validator que ignora a interrupção mantém a thread, então
+	// sem um teto, validators travados poderiam esgotar a JVM. Threads daemon para nunca impedirem o desligamento.
 	private final ThreadPoolExecutor timeoutPool;
 
 	public ExecutionMetrics metrics() {
@@ -57,7 +57,7 @@ public class ValidatorRunner {
 		timeoutPool.allowCoreThreadTimeOut(true);
 	}
 
-	/** Runs the validator up to retryPolicy.maxAttempts times. */
+	/** Executa o validator até retryPolicy.maxAttempts vezes. */
 	public Attempt run(String tenantId, String nodeId, ValidatorStrategy v, Map<String, Object> ctx, NodeConfig config,
 			AttemptRecorder recorder) {
 		int max = config.retryPolicy().maxAttempts();
@@ -115,7 +115,7 @@ public class ValidatorRunner {
 		}
 	}
 
-	/** Exponent capped so the shift/multiply can't overflow; never exceeds the validator's max delay. */
+	/** Expoente limitado para o shift/multiplicação não estourar; nunca passa do atraso máximo do validator. */
 	public static long backoffMillis(Duration delay, boolean exponential, int attempt) {
 		return Math.min(delay.toMillis() * (exponential ? 1L << Math.min(attempt - 1, 20) : 1L),
 				GraphValidator.DEFAULT_MAX_DELAY.toMillis());

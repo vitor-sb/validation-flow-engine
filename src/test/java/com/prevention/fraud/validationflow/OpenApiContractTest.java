@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 /**
- * The committed openapi.yaml must equal the spec generated from the code, and must be a valid OpenAPI document.
- * Regenerate with: mvn test -Dtest=OpenApiContractTest -Dopenapi.write=true
+ * O openapi.yaml versionado deve ser igual à especificação gerada pelo código e ser um documento OpenAPI válido.
+ * Para regenerar: mvn test -Dtest=OpenApiContractTest -Dopenapi.write=true
  */
 @SpringBootTest(properties = { "springdoc.api-docs.enabled=true", "app.security.api-keys[0].key=k", "app.security.api-keys[0].tenant-id=t",
 		"app.security.api-keys[0].scopes=flow:read" })

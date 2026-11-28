@@ -9,7 +9,7 @@ import java.util.Map;
 
 import com.prevention.fraud.validationflow.domain.execution.FlowExecution;
 
-/** Finishes executions abandoned in RUNNING (e.g. JVM crash). Global across tenants; each row is handled under its own tenant. */
+/** Finaliza execuções abandonadas em RUNNING (ex.: queda da JVM). Vale para todos os tenants; cada linha é tratada sob o próprio tenant. */
 public class RecoveryService {
 
 	private final ExecutionRepository repository;
@@ -27,16 +27,16 @@ public class RecoveryService {
 		this.cascade = new WaitCascade(repository);
 	}
 
-	/** Returns how many executions were marked FAILED. */
+	/** Devolve quantas execuções foram marcadas como FAILED. */
 	public int recover() {
 		int failed = 0;
 		for (FlowExecution ex : repository.findRunningStartedBefore(Instant.now().minus(staleAfter))) {
 			FlowExecution f = ex.fail(ex.contextData(), "EXECUTION_ABANDONED", "execution abandoned while RUNNING");
-			// optimistic lock: skipped if the execution finished (or changed) since it was read
+			// lock otimista: ignorada se a execução terminou (ou mudou) desde que foi lida
 			if (repository.update(f)) {
 				repository.audit(ex.tenantId(), ex.id(), "EXECUTION_ABANDONED", null,
 						Map.of("staleAfter", staleAfter.toString()));
-				// a parent parked on this sub-flow would wait forever for a child that is gone
+				// um pai parado neste sub-flow esperaria para sempre por um filho que não existe mais
 				cascade.propagate(f, "EXECUTION_CANCELLED", (n, up) -> n.cancel("CHILD_ABANDONED"), () -> { });
 				failed++;
 			}

@@ -10,7 +10,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
-/** created_at is left to the column default. */
+/** created_at fica por conta do default da coluna. */
 @Entity
 @Table(name = "execution_audit_log")
 public class ExecutionAuditLogEntity extends AssignedIdEntity {

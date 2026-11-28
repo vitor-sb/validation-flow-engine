@@ -22,7 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 
-/** HTTP-level tests of the execution read endpoints against a real Postgres (two tenants). */
+/** Testes HTTP dos endpoints de leitura de execuções contra um Postgres real (dois tenants). */
 @SpringBootTest(properties = {
 		"app.security.api-keys[0].key=ka", "app.security.api-keys[0].tenant-id=ta",
 		"app.security.api-keys[0].scopes=flow:write,flow:activate,validation:read,validation:execute",
@@ -62,7 +62,7 @@ class ExecutionHttpTest {
 				: json.readTree(content).get("executionId").asString();
 	}
 
-	/** Creates + activates a trivial flow for the tenant and runs one execution; returns the execution id. */
+	/** Cria e ativa um flow trivial para o tenant, roda uma execução e devolve o id dela. */
 	private String runExecution(String key, String flowKey) throws Exception {
 		String flowId = id(body(mvc.perform(post("/api/v1/flows").header("X-API-Key", key)
 				.contentType(MediaType.APPLICATION_JSON).content(FLOW.formatted(flowKey))).andExpect(status().isCreated())));
@@ -160,18 +160,18 @@ class ExecutionHttpTest {
 		activateFlow("ka", "idem");
 		String first = id(body(startIdem("ka", "k-1", "idem", "{\"a\":1,\"b\":2}").andExpect(status().isCreated())
 				.andExpect(header().doesNotExist("Idempotent-Replayed"))));
-		// same payload (different key order) -> original execution, flagged as replay
+		// mesmo payload (ordem de chaves diferente) -> execução original, marcada como replay
 		String again = id(body(startIdem("ka", "k-1", "idem", "{\"b\":2,\"a\":1}").andExpect(status().isCreated())
 				.andExpect(header().string("Idempotent-Replayed", "true"))));
 		org.junit.jupiter.api.Assertions.assertEquals(first, again);
 		startIdem("ka", "k-1", "idem", "{\"a\":9}").andExpect(status().isConflict())
 				.andExpect(jsonPath("$.code").value("CONFLICT"));
-		// key scope is the tenant: tb can use "k-1" for its own flow
+		// o escopo da chave é o tenant: o tb pode usar "k-1" para o próprio flow
 		activateFlow("kb", "idem");
 		String other = id(body(startIdem("kb", "k-1", "idem", "{\"a\":1,\"b\":2}").andExpect(status().isCreated())
 				.andExpect(header().doesNotExist("Idempotent-Replayed"))));
 		org.junit.jupiter.api.Assertions.assertNotEquals(first, other);
-		// no Idempotency-Key -> never flagged
+		// sem Idempotency-Key -> nunca marcada
 		mvc.perform(post("/api/v1/executions").header("X-API-Key", "ka").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"flowKey\":\"idem\",\"userType\":\"PF\",\"context\":\"HTTP\",\"inputData\":{}}"))
 				.andExpect(status().isCreated()).andExpect(header().doesNotExist("Idempotent-Replayed"));
@@ -200,7 +200,7 @@ class ExecutionHttpTest {
 
 	@Test
 	void rejectedRequestReleasesTheKey() throws Exception {
-		// no active flow -> 404; the key must stay reusable afterwards
+		// sem flow ativo -> 404; a chave continua reutilizável depois
 		startIdem("ka", "k-rel", "idem-late", "{}").andExpect(status().isNotFound());
 		activateFlow("ka", "idem-late");
 		startIdem("ka", "k-rel", "idem-late", "{}").andExpect(status().isCreated());
@@ -216,7 +216,7 @@ class ExecutionHttpTest {
 				.andExpect(jsonPath("$.status").value("COMPLETED"));
 		org.junit.jupiter.api.Assertions.assertNotNull(jdbc.queryForObject(
 				"SELECT execution_id FROM idempotency_key WHERE tenant_id='ta' AND idempotency_key='orphan'", java.util.UUID.class));
-		// live reservation (hash differs, so it answers 409 at once) stays untouched
+		// reserva ativa (hash diferente, então responde 409 na hora) permanece intacta
 		startIdem("ka", "live", "lease", "{}").andExpect(status().isConflict());
 		org.junit.jupiter.api.Assertions.assertEquals("x", jdbc.queryForObject(
 				"SELECT request_hash FROM idempotency_key WHERE tenant_id='ta' AND idempotency_key='live'", String.class));
@@ -231,17 +231,17 @@ class ExecutionHttpTest {
 				+ "('ta', 'ret-live', 'x', now() - interval '2 days', now() + interval '1 hour'), "
 				+ "('ta', 'ret-orphan', 'x', now() - interval '2 days', now() - interval '1 minute')");
 
-		// recent keys survive
+		// chaves recentes sobrevivem
 		new com.prevention.fraud.validationflow.application.execution.idempotency.IdempotencyRetentionService(idempotency, java.time.Duration.ofDays(1)).purge();
 		org.junit.jupiter.api.Assertions.assertEquals(1, count("ret-1"));
 
-		// everything older than "now" goes, except the live reservation
+		// tudo anterior a "now" é removido, exceto a reserva ativa
 		new com.prevention.fraud.validationflow.application.execution.idempotency.IdempotencyRetentionService(idempotency, java.time.Duration.ZERO).purge();
 		org.junit.jupiter.api.Assertions.assertEquals(0, count("ret-1"));
 		org.junit.jupiter.api.Assertions.assertEquals(0, count("ret-orphan"));
 		org.junit.jupiter.api.Assertions.assertEquals(1, count("ret-live"));
 
-		// replay after retention executes the flow again (no replay header)
+		// replay depois da retenção executa o flow de novo (sem o header de replay)
 		startIdem("ka", "ret-1", "ret", "{}").andExpect(status().isCreated())
 				.andExpect(header().doesNotExist("Idempotent-Replayed"));
 	}

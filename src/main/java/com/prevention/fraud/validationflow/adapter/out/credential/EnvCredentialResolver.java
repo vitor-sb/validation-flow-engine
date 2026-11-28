@@ -5,7 +5,7 @@ import java.util.function.Function;
 import com.prevention.fraud.validationflow.application.provider.CredentialResolver;
 import com.prevention.fraud.validationflow.application.provider.ProviderException;
 
-/** Reads the secret from the environment variable named by the reference. */
+/** Lê o segredo da variável de ambiente cujo nome é a referência. */
 public class EnvCredentialResolver implements CredentialResolver {
 
 	private final Function<String, String> env;
@@ -22,7 +22,7 @@ public class EnvCredentialResolver implements CredentialResolver {
 	public String resolve(String ref) {
 		var value = ref == null || ref.isBlank() ? null : env.apply(ref);
 		if (value == null || value.isBlank()) {
-			// neither the reference nor any value goes into the message: it is persisted and logged
+			// nem a referência nem qualquer valor entra na mensagem: ela é persistida e logada
 			throw new ProviderException("PROVIDER_MISCONFIGURED", "Provider credentials could not be resolved", false);
 		}
 		return value;

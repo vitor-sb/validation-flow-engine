@@ -11,13 +11,13 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Adapts a {@link DataProvider} to a {@link ValidatorStrategy}. Node config ({@code params}):
+ * Adapta um {@link DataProvider} a um {@link ValidatorStrategy}. Config do nó ({@code params}):
  * <ul>
- * <li>{@code query}: provider parameter name to the {@code inputData} field that feeds it, e.g. {@code {"cnpj": "companyCnpj"}};</li>
- * <li>{@code expect} (optional): output field to the value it must have, e.g. {@code {"active": true}}. The step
- * succeeds only when every expectation matches (compared as strings); without it, any provider answer succeeds.</li>
+ * <li>{@code query}: nome do parâmetro do provider -> campo de {@code inputData} que o alimenta, ex.: {@code {"cnpj": "companyCnpj"}};</li>
+ * <li>{@code expect} (opcional): campo da saída -> valor esperado, ex.: {@code {"active": true}}. A etapa
+ * só tem sucesso quando todas as expectativas batem (comparadas como string); sem ele, qualquer resposta do provider é sucesso.</li>
  * </ul>
- * The provider's configuration is resolved per execution by (tenant, key); a missing or disabled row fails with
+ * A configuração do provider é resolvida a cada execução por (tenant, key); linha ausente ou desabilitada falha com
  * {@code PROVIDER_DISABLED}.
  */
 public class ProviderBackedValidator implements ValidatorStrategy {
@@ -34,7 +34,7 @@ public class ProviderBackedValidator implements ValidatorStrategy {
 		this(key, provider, configs, null);
 	}
 
-	/** {@code cache} may be null: no lookup, no {@code cacheStatus} in the output. */
+	/** {@code cache} pode ser nulo: sem consulta e sem {@code cacheStatus} na saída. */
 	public ProviderBackedValidator(String key, DataProvider provider, ProviderConfigService configs, ProviderCache cache) {
 		this.key = key;
 		this.provider = provider;
@@ -110,7 +110,7 @@ public class ProviderBackedValidator implements ValidatorStrategy {
 		return Set.of("EXTERNAL_PROVIDER", "RETRY", "TIMEOUT");
 	}
 
-	/** Provider parameters from {@code inputData} per the node's {@code query} mapping; {@code owner} names the node in errors. */
+	/** Parâmetros do provider extraídos de {@code inputData} pelo mapeamento {@code query} do nó; {@code owner} nomeia o nó nos erros. */
 	public static Map<String, Object> query(String owner, Object queryConfig, Map<String, Object> inputData) {
 		Map<String, Object> query = new LinkedHashMap<>();
 		asMap(queryConfig).forEach((param, field) -> {
@@ -126,7 +126,7 @@ public class ProviderBackedValidator implements ValidatorStrategy {
 		return query;
 	}
 
-	/** True when every {@code expect} entry equals the provider's field (compared as strings). */
+	/** Verdadeiro quando toda entrada de {@code expect} é igual ao campo do provider (comparados como string). */
 	public static boolean matches(Object expect, Map<String, Object> data) {
 		return asMap(expect).entrySet().stream()
 				.allMatch(e -> String.valueOf(e.getValue()).equals(String.valueOf(data.get(e.getKey()))));

@@ -39,7 +39,7 @@ class ArchitectureTest {
 	static final ArchRule noCyclesBetweenLayers = slices().assignedFrom(new SliceAssignment() {
 		@Override
 		public SliceIdentifier getIdentifierOf(JavaClass c) {
-			// config is left out: it wires adapters and exposes the authenticated principal that controllers receive
+			// config fica de fora: ela monta os adapters e expõe o principal autenticado que os controllers recebem
 			for (String layer : new String[] { "domain", "application", "adapter" }) {
 				if (c.getPackageName().startsWith(BASE + "." + layer)) {
 					return SliceIdentifier.of(layer);

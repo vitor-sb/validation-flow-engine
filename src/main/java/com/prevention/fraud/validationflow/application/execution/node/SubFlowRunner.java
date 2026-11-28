@@ -14,10 +14,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Runs the child flow of a SUB_FLOW node: cycle/depth checks, input mapping and output mapping. */
+/** Executa o flow filho de um nó SUB_FLOW: checagem de ciclo/profundidade, mapeamento de entrada e de saída. */
 public class SubFlowRunner {
 
-	/** Runs a flow as a child; implemented by {@link ExecutionService}. */
+	/** Executa um flow como filho; implementado por {@link ExecutionService}. */
 	@FunctionalInterface
 	public interface ChildRun {
 
@@ -26,7 +26,7 @@ public class SubFlowRunner {
 
 	}
 
-	/** A failure ({@code code} set, with {@code details}), a {@code waitingChild} (paused), or the mapped {@code output}. */
+	/** Uma falha ({@code code} preenchido, com {@code details}), um {@code waitingChild} (pausado) ou o {@code output} mapeado. */
 	public record Outcome(String code, String message, Map<String, Object> details, Map<String, Object> output,
 			FlowExecution waitingChild) {
 	}
@@ -38,8 +38,8 @@ public class SubFlowRunner {
 	}
 
 	/**
-	 * Runs the child flow (active version now) with only the mapped input and maps back only the mapped output. Depth:
-	 * the child runs at level {@code chain.size()} (root = 0) and may not exceed the node's maxDepth (default
+	 * Executa o flow filho (versão ativa no momento) só com a entrada mapeada e traz de volta só a saída mapeada. Profundidade:
+	 * o filho roda no nível {@code chain.size()} (raiz = 0) e não pode passar do maxDepth do nó (padrão
 	 * {@link GraphValidator#MAX_SUB_FLOW_DEPTH}).
 	 */
 	public Outcome run(FlowExecution ex, String nodeId, NodeConfig config, Map<String, Object> ctx,
@@ -83,7 +83,7 @@ public class SubFlowRunner {
 				return new Outcome(null, null, details, null, child);
 			}
 			if (child != null && child.status() != ExecutionStatus.COMPLETED) {
-				code = "SUB_FLOW_FAILED"; // onFailure is always FAIL_PARENT
+				code = "SUB_FLOW_FAILED"; // onFailure é sempre FAIL_PARENT
 				message = "sub-flow " + childKey + " ended " + child.status();
 				details.put("childExecutionId", child.id().toString());
 				details.put("childError", child.errorInfo() == null ? Map.of() : child.errorInfo());
@@ -104,7 +104,7 @@ public class SubFlowRunner {
 		return new Outcome(null, null, details, out, null);
 	}
 
-	/** Only plain dotted JSONPath ({@code $.a.b}) is supported; {@code $} alone is the whole context. */
+	/** Só há suporte a JSONPath simples com pontos ({@code $.a.b}); {@code $} sozinho é o contexto inteiro. */
 	private static String jsonPath(String path) {
 		return path.startsWith("$.") ? path.substring(2) : path.substring(1);
 	}

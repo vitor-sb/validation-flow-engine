@@ -4,14 +4,14 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * A pluggable validation step, discovered as a Spring bean and addressed by its stable {@link #key()}.
+ * Uma etapa de validação plugável, descoberta como bean do Spring e identificada por sua {@link #key()} estável.
  *
- * <p>Implementations MUST be idempotent: the engine may re-execute them after a timeout or a retryable failure.
- * On timeout the running task is cancelled with {@code Future.cancel(true)} before the retry starts, so
- * implementations should react to thread interruption and stop work promptly.
+ * <p>As implementações DEVEM ser idempotentes: o engine pode executá-las de novo após um timeout ou falha retentável.
+ * No timeout, a tarefa em andamento é cancelada com {@code Future.cancel(true)} antes do retry,
+ * então as implementações devem reagir à interrupção da thread e parar logo.
  *
- * <p>Messages of {@link ValidatorException} are persisted and logged verbatim: they MUST NOT contain credentials or
- * input data. Other exceptions are never persisted with their message.
+ * <p>As mensagens de {@link ValidatorException} são persistidas e logadas como estão: NÃO PODEM conter credenciais nem
+ * dados de entrada. Mensagens de outras exceções nunca são persistidas.
  */
 public interface ValidatorStrategy {
 
@@ -30,12 +30,12 @@ public interface ValidatorStrategy {
 
 	ValidationResult execute(ValidationInput input);
 
-	/** Describes the validator's {@code config} (free-form schema). */
+	/** Descreve o {@code config} do validator (schema livre). */
 	default Map<String, Object> schema() {
 		return Map.of();
 	}
 
-	/** Key of the {@code DataProvider} behind this validator (matches {@code provider_config.provider_key}); null when none. */
+	/** Chave do {@code DataProvider} por trás deste validator (igual a {@code provider_config.provider_key}); nulo se não houver. */
 	default String providerKey() {
 		return null;
 	}
@@ -44,7 +44,7 @@ public interface ValidatorStrategy {
 		return Set.of();
 	}
 
-	/** Last resort once a retryable failure exhausted its attempts: a result to use instead, or empty to fail. */
+	/** Último recurso quando uma falha retentável esgotou as tentativas: um resultado para usar no lugar, ou vazio para falhar. */
 	default java.util.Optional<ValidationResult> fallback(ValidationInput input, String errorCode) {
 		return java.util.Optional.empty();
 	}

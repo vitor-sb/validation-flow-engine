@@ -32,13 +32,13 @@ class NodeTypeController {
 			@Schema(description = "Declared capabilities", example = "[\"RETRY\",\"TIMEOUT\"]") Set<String> capabilities) {
 	}
 
-	/** Built-in node (not a validator): pauses the execution until a person decides. */
+	/** Nó nativo (não é um validator): pausa a execução até uma pessoa decidir. */
 	private static final NodeType HUMAN_APPROVAL = new NodeType("HUMAN_APPROVAL", Map.of("type", "object", "required",
 			List.of("reason", "deadline"), "properties", Map.of("reason", Map.of("type", "string"), "assignedGroup",
 					Map.of("type", "string"), "deadline", Map.of("type", "string", "format", "duration"))),
 			Set.of());
 
-	/** Built-in node (not a validator): calls an async-capable provider and waits for the answer. */
+	/** Nó nativo (não é um validator): chama um provider assíncrono e espera a resposta. */
 	private static final NodeType EXTERNAL_CALL = new NodeType("EXTERNAL_CALL", Map.of("type", "object", "required",
 			List.of("providerKey", "query", "maxWait"), "properties", Map.of("providerKey", Map.of("type", "string"),
 					"query", Map.of("type", "object", "description", "provider parameter -> inputData field"), "expect",

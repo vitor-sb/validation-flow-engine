@@ -18,7 +18,7 @@ import com.prevention.fraud.validationflow.application.provider.ProviderCallRepo
 import com.prevention.fraud.validationflow.application.provider.ProviderConfigService;
 import com.prevention.fraud.validationflow.application.provider.ProviderMetrics;
 
-/** Runs the poll job every {@code app.providers.poll-interval}; the same value is the minimum backoff. */
+/** Executa o job de polling a cada {@code app.providers.poll-interval}; o mesmo valor é o backoff mínimo. */
 @Configuration
 @EnableScheduling
 class ProviderPollConfig {
@@ -39,7 +39,7 @@ class ProviderPollConfig {
 
 	@Scheduled(fixedDelayString = "${app.providers.poll-interval:PT10S}")
 	void run() {
-		// first, so calls of ended executions are never polled
+		// primeiro filtra as execuções encerradas, para nunca fazer polling de chamadas delas
 		admin.sweep();
 		service.pollDue();
 	}

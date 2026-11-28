@@ -28,7 +28,7 @@ import com.prevention.fraud.validationflow.application.provider.ProviderConfigSe
 import com.prevention.fraud.validationflow.application.validator.ProviderBackedValidator;
 import com.prevention.fraud.validationflow.application.validator.ValidatorStrategy.ValidationInput;
 
-/** Cache in the call path: a counting sync provider behind EXTERNAL_CALL and behind a provider-backed validator. */
+/** Cache no caminho da chamada: um provider síncrono com contador atrás de um nó EXTERNAL_CALL e de um validator baseado em provider. */
 @SpringBootTest
 @Import({ TestcontainersConfiguration.class, ProviderCacheFlowTest.Fake.class })
 class ProviderCacheFlowTest {
@@ -87,7 +87,7 @@ class ProviderCacheFlowTest {
 		}
 	}
 
-	/** Expired entry for doc "d1" (the key `run` queries), then the provider goes down. */
+	/** Entrada vencida para o documento "d1" (a chave que o `run` consulta); depois o provider cai. */
 	private void expireThenBreak(String tenant, boolean retryable) {
 		cache.store(tenant, "fake-cache", ProviderCache.OPERATION, Map.of("id", "d1"), Map.of("active", true),
 				Instant.now().minusSeconds(7200));
@@ -151,12 +151,12 @@ class ProviderCacheFlowTest {
 		assertEquals("MISS", status(first));
 		assertTrue(first.contains("cacheOperation=lookup") && first.contains("cachePolicy=HIGH_VOLATILITY"), first);
 		assertEquals("HIT", status(run("cache-op", "d1", null, "lookup")));
-		// same query, other operation: its own entry (and policy)
+		// mesma consulta, outra operação: tem a própria entrada (e política)
 		var def = run("cache-op", "d1", null);
 		assertEquals("MISS", status(def));
 		assertTrue(def.contains("cacheOperation=default") && def.contains("cachePolicy=LOW_VOLATILITY"), def);
 		assertEquals(base + 2, FETCHES.get());
-		// an operation with no policy is not cached
+		// uma operação sem política não é cacheada
 		assertEquals("DISABLED", status(run("cache-op", "d1", null, "other")));
 	}
 
@@ -170,12 +170,12 @@ class ProviderCacheFlowTest {
 		cache.store("cache-opa", "fake-cache", "lookup", params, Map.of("active", true), now);
 		assertEquals("HIT", cache.lookup("cache-opa", "fake-cache", "lookup", params, false, now).status());
 
-		// tenant B has no policy for the operation: it must not read A's entry, not even as stale fallback
+		// o tenant B não tem política para a operação: não pode ler a entrada do A, nem como fallback vencido
 		assertEquals("DISABLED", cache.lookup("cache-opb", "fake-cache", "lookup", params, false, now).status());
 		assertTrue(cache.staleFallback("cache-opb", "fake-cache", "lookup", params).isEmpty());
 		assertNull(cache.store("cache-opb", "fake-cache", "lookup", params, Map.of("active", false), now));
 
-		// tenant B with its own policy for the same operation starts empty, and its writes never reach A
+		// o tenant B com política própria para a mesma operação começa vazio, e suas escritas nunca chegam ao A
 		repo.savePolicy(new ProviderCachePolicy("cache-opb", "fake-cache", "lookup", "LOW_VOLATILITY", 3600, true, null, null, null, null), "t");
 		assertEquals("MISS", cache.lookup("cache-opb", "fake-cache", "lookup", params, false, now).status());
 		assertTrue(cache.staleFallback("cache-opb", "fake-cache", "lookup", params).isEmpty());
@@ -183,7 +183,7 @@ class ProviderCacheFlowTest {
 		assertEquals(true, cache.lookup("cache-opa", "fake-cache", "lookup", params, false, now).entry().response().get("active"));
 		assertEquals(false, cache.lookup("cache-opb", "fake-cache", "lookup", params, false, now).entry().response().get("active"));
 
-		// through the node: B's first run on that operation is a MISS even though A already cached the same document
+		// pelo nó: a primeira execução do B nessa operação é MISS mesmo com o A já tendo cacheado o mesmo documento
 		int base = FETCHES.get();
 		assertEquals("MISS", status(run("cache-opb", "d9", null, "lookup")));
 		assertEquals("HIT", status(run("cache-opb", "d9", null, "lookup")));
@@ -198,16 +198,16 @@ class ProviderCacheFlowTest {
 		var now = Instant.now();
 		var stored = Map.<String, Object>of("id", "d1", "noise", "a");
 		assertEquals("LOW_VOLATILITY", cache.store("cache-kf", "fake-cache", "kf", stored, Map.of("active", true), now));
-		// a parameter outside keyFields does not cause a MISS
+		// um parâmetro fora de keyFields não causa MISS
 		assertEquals("HIT", cache.lookup("cache-kf", "fake-cache", "kf", Map.of("id", "d1", "noise", "b"), false, now).status());
 		assertEquals("MISS", cache.lookup("cache-kf", "fake-cache", "kf", Map.of("id", "d2", "noise", "a"), false, now).status());
 		assertTrue(cache.staleFallback("cache-kf", "fake-cache", "kf", Map.of("id", "d1")).isPresent());
-		// missing keyField: no cache at all, nothing stored
+		// keyField ausente: sem cache algum, nada é guardado
 		var partial = Map.<String, Object>of("noise", "a");
 		assertEquals("DISABLED", cache.lookup("cache-kf", "fake-cache", "kf", partial, false, now).status());
 		assertNull(cache.store("cache-kf", "fake-cache", "kf", partial, Map.of("active", true), now));
 		assertTrue(cache.staleFallback("cache-kf", "fake-cache", "kf", partial).isEmpty());
-		// other tenant never reuses the entry
+		// outro tenant nunca reaproveita a entrada
 		enable("cache-kf2", true);
 		repo.savePolicy(new ProviderCachePolicy("cache-kf2", "fake-cache", "kf", "LOW_VOLATILITY", 60, true, null, null, null,
 				List.of("id")), "t");
@@ -238,7 +238,7 @@ class ProviderCacheFlowTest {
 		assertEquals("MISS", v.execute(in).output().get("cacheStatus"));
 		assertEquals("HIT", v.execute(in).output().get("cacheStatus"));
 		assertEquals(base + 1, FETCHES.get());
-		// an entry past its validity is EXPIRED and refetched
+		// uma entrada fora da validade fica EXPIRED e é buscada de novo
 		cache.store("cache-e", "fake-cache", ProviderCache.OPERATION, Map.of("id", "x"), Map.of("active", true),
 				Instant.now().minusSeconds(7200));
 		assertEquals("EXPIRED", v.execute(in).output().get("cacheStatus"));
@@ -257,9 +257,9 @@ class ProviderCacheFlowTest {
 			assertEquals("STALE_FALLBACK", status(stale));
 			assertTrue(stale.contains("fallbackReason=UPSTREAM_DOWN") && stale.contains("cacheAgeSeconds="), stale);
 			expireThenBreak("cache-g", true);
-			assertEquals("FAILED", run("cache-g", "d1", null)); // no permission: plain failure
+			assertEquals("FAILED", run("cache-g", "d1", null)); // sem permissão: falha simples
 			expireThenBreak("cache-h", false);
-			assertEquals("FAILED", run("cache-h", "d1", null)); // not retryable: no fallback
+			assertEquals("FAILED", run("cache-h", "d1", null)); // não retentável: sem fallback
 		}
 		finally {
 			DOWN = false;

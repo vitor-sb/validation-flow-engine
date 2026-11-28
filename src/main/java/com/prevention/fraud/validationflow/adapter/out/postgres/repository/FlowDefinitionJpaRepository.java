@@ -18,7 +18,7 @@ import org.springframework.data.repository.query.Param;
 import com.prevention.fraud.validationflow.domain.flow.FlowStatus;
 import com.prevention.fraud.validationflow.domain.flow.InputField;
 
-/** Every query is scoped by tenantId. */
+/** Toda consulta é filtrada por tenantId. */
 public interface FlowDefinitionJpaRepository extends JpaRepository<FlowDefinitionEntity, UUID> {
 
 	@Query("select coalesce(max(f.version), 0) + 1 from FlowDefinitionEntity f "
@@ -53,7 +53,7 @@ public interface FlowDefinitionJpaRepository extends JpaRepository<FlowDefinitio
 			@Param("contract") List<InputField> contract, @Param("metadata") Map<String, Object> metadata,
 			@Param("now") Instant now);
 
-	/** Archives the tenant's ACTIVE version of the same (userType, context) as flow {@code id}. */
+	/** Arquiva a versão ACTIVE do tenant com o mesmo (userType, context) do flow {@code id}. */
 	@Modifying(clearAutomatically = true, flushAutomatically = true)
 	@Query("""
 			update FlowDefinitionEntity f set f.status = 'ARCHIVED', f.updatedAt = :now

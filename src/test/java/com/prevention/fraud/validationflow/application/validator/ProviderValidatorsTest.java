@@ -26,7 +26,7 @@ class ProviderValidatorsTest {
 		return new ValidatorStrategy.ValidationInput(Map.of("inputData", inputData), config, "A");
 	}
 
-	/** Tenant "A" has "p" enabled; tenant "B" has it disabled; nobody else has a row. */
+	/** O tenant "A" tem "p" habilitado; o tenant "B" o tem desabilitado; ninguém mais tem linha. */
 	private static ProviderConfigService enabled() {
 		var rows = List.of(new ProviderConfig("A", "fake", true, null, null, null, null, "u", Instant.EPOCH),
 				new ProviderConfig("B", "fake", false, null, null, null, null, "u", Instant.EPOCH));

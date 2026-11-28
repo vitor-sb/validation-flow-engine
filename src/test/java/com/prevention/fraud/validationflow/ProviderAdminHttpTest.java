@@ -15,7 +15,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Provider management API: scopes, validation, tenant isolation, updated_by, audit and cache invalidation (real Postgres). */
+/** API de gestão de providers: escopos, validação, isolamento entre tenants, updated_by, auditoria e invalidação de cache (Postgres real). */
 @SpringBootTest(properties = {
 		"app.security.api-keys[0].key=pa", "app.security.api-keys[0].tenant-id=pa-t", "app.security.api-keys[0].name=ops-a",
 		"app.security.api-keys[0].scopes=provider:read,provider:admin",
@@ -44,11 +44,11 @@ class ProviderAdminHttpTest {
 
 	@Test
 	void putListAuditIsolationAndValidation() throws Exception {
-		// scopes: read-only key cannot write; no key is 401
+		// escopos: chave somente leitura não escreve; sem chave é 401
 		putCfg("ro", URL, "{\"enabled\":true}").andExpect(status().isForbidden());
 		mvc.perform(get("/api/v1/providers")).andExpect(status().isUnauthorized());
 
-		// disabled until configured, then the same process sees the change at once (cache invalidated)
+		// desabilitado até ser configurado; depois o mesmo processo enxerga a mudança na hora (cache invalidado)
 		org.junit.jupiter.api.Assertions.assertTrue(configs.resolve("pa-t", "brasilapi-cnpj").isEmpty());
 		putCfg("pa", URL, "{\"enabled\":true,\"baseUrl\":\"https://a.example/api\",\"connectTimeoutMs\":1000,\"credentialsRef\":\"MY_TOKEN\"}")
 				.andExpect(status().isOk()).andExpect(jsonPath("$.updatedBy").value("ops-a"))
@@ -57,18 +57,18 @@ class ProviderAdminHttpTest {
 		putCfg("pa", URL, "{\"enabled\":false}").andExpect(status().isOk());
 		org.junit.jupiter.api.Assertions.assertTrue(configs.resolve("pa-t", "brasilapi-cnpj").isEmpty());
 
-		// audit: one entry per change, written by the actor
+		// auditoria: uma entrada por mudança, gravada pelo autor
 		assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM provider_config_audit WHERE tenant_id = 'pa-t' AND actor = 'ops-a'", Integer.class));
 		assertEquals("PROVIDER_CONFIG_CREATED", jdbc.queryForObject(
 				"SELECT event_type FROM provider_config_audit WHERE tenant_id = 'pa-t' ORDER BY created_at LIMIT 1", String.class));
 
-		// list is tenant-scoped; tenant B (updated_by falls back to its tenant) sees none of A's rows
+		// a listagem é filtrada por tenant; o tenant B (updated_by cai para o próprio tenant) não vê nenhuma linha do A
 		mvc.perform(get("/api/v1/providers").header("X-API-Key", "ro")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
 		mvc.perform(get("/api/v1/providers").header("X-API-Key", "pb")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
 		putCfg("pb", URL, "{\"enabled\":true}").andExpect(status().isOk()).andExpect(jsonPath("$.updatedBy").value("pb-t"));
 		mvc.perform(get("/api/v1/providers").header("X-API-Key", "ro")).andExpect(jsonPath("$[0].enabled").value(false));
 
-		// validation
+		// validação
 		putCfg("pa", "/api/v1/providers/nope", "{\"enabled\":true}").andExpect(status().isNotFound());
 		putCfg("pa", URL, "{\"enabled\":true,\"baseUrl\":\"http://plain.example\"}").andExpect(status().isBadRequest());
 		putCfg("pa", URL, "{\"enabled\":true,\"readTimeoutMs\":0}").andExpect(status().isBadRequest());

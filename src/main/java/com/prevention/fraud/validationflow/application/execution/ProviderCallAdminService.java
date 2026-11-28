@@ -10,7 +10,7 @@ import com.prevention.fraud.validationflow.application.provider.ProviderCallRepo
 import com.prevention.fraud.validationflow.application.provider.ProviderResult;
 import com.prevention.fraud.validationflow.domain.execution.ExecutionStatus;
 
-/** Dead-letter handling: moves unfinished calls to DEAD and lets an operator put one back in PENDING. */
+/** Tratamento de dead letter: move chamadas não concluídas para DEAD e deixa um operador recolocar uma em PENDING. */
 public class ProviderCallAdminService {
 
 	private final ProviderCallRepository calls;
@@ -23,7 +23,7 @@ public class ProviderCallAdminService {
 		this.clock = clock;
 	}
 
-	/** FAILED calls and PENDING calls of executions that expired, were cancelled or ended become DEAD. */
+	/** Chamadas FAILED e chamadas PENDING de execuções que expiraram, foram canceladas ou terminaram viram DEAD. */
 	public int sweep() {
 		return calls.sweepDead(clock.instant());
 	}
@@ -36,7 +36,7 @@ public class ProviderCallAdminService {
 		return calls.countByStatus(tenantId, status);
 	}
 
-	/** DEAD -> PENDING with attempts reset; 404 if the call is not the tenant's, 409 unless DEAD and its execution still WAITING at the node. */
+	/** DEAD -> PENDING com as tentativas zeradas; 404 se a chamada não é do tenant, 409 a menos que esteja DEAD e a execução ainda em WAITING no nó. */
 	public ProviderCall retry(String tenantId, UUID id) {
 		var call = calls.find(tenantId, id).orElseThrow(FlowException::callNotFound);
 		if (call.status() != ProviderCall.Status.DEAD) {

@@ -14,7 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 
-/** Records node history and transition audits, and owns the per-execution logging context (MDC). */
+/** Registra o histórico dos nós e as auditorias de transição, e controla o contexto de log (MDC) de cada execução. */
 public class ExecutionRecorder {
 
 	private static final Logger log = LoggerFactory.getLogger(ExecutionService.class);
@@ -28,7 +28,7 @@ public class ExecutionRecorder {
 		this.metrics = metrics;
 	}
 
-	/** Persists the attempt and logs it; payloads only appear in logs masked. */
+	/** Persiste a tentativa e a loga; os payloads só aparecem mascarados nos logs. */
 	public void recordNode(FlowExecution ex, String nodeId, String type, int attempt, String status,
 			Map<String, Object> output, Map<String, Object> error, Map<String, Object> ctx, Instant started) {
 		error = error == null ? null : Maps.of(LogMasker.redact(error, ctx));
@@ -52,7 +52,7 @@ public class ExecutionRecorder {
 				Map.of("to", to, "result", result, "observed", String.valueOf(observed)));
 	}
 
-	/** Puts the execution fields in the MDC and returns the previous MDC to hand back to {@link #restoreMdc}. */
+	/** Coloca os campos da execução no MDC e devolve o MDC anterior para ser restaurado com {@link #restoreMdc}. */
 	public Map<String, String> enterMdc(FlowExecution ex, String correlationId) {
 		var outer = MDC.getCopyOfContextMap();
 		MDC.put("correlationId", String.valueOf(correlationId));

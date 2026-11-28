@@ -10,10 +10,10 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-/** Per-key queries are scoped by tenantId; the two delete* sweeps are cross-tenant by design (recovery, retention). */
+/** As consultas por chave são filtradas por tenantId; os dois deletes (varreduras) atravessam tenants de propósito (recovery, retenção). */
 public interface IdempotencyKeyJpaRepository extends JpaRepository<IdempotencyKeyEntity, IdempotencyKeyEntity.Key> {
 
-	/** An orphaned claim (no execution_id, lease expired) is taken over atomically; the row lock gives one winner. */
+	/** Uma reserva órfã (sem execution_id e com lease vencido) é assumida de forma atômica; o lock da linha garante um único vencedor. */
 	@Modifying(clearAutomatically = true)
 	@Query(nativeQuery = true, value = """
 			INSERT INTO idempotency_key (tenant_id, idempotency_key, request_hash, locked_until)

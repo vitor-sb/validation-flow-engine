@@ -4,7 +4,7 @@ import com.prevention.fraud.validationflow.application.execution.ports.Idempoten
 import java.time.Duration;
 import java.time.Instant;
 
-/** Purges old idempotency keys; a replay after the retention window runs the flow again. Global across tenants. */
+/** Remove chaves de idempotência antigas; um replay depois da janela de retenção executa o flow de novo. Vale para todos os tenants. */
 public class IdempotencyRetentionService {
 
 	private final IdempotencyRepository repository;
@@ -16,7 +16,7 @@ public class IdempotencyRetentionService {
 		this.retention = retention;
 	}
 
-	/** Returns how many keys were deleted. */
+	/** Devolve quantas chaves foram apagadas. */
 	public int purge() {
 		return repository.deleteIdempotencyCreatedBefore(Instant.now().minus(retention));
 	}

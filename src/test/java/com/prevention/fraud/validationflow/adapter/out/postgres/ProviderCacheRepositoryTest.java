@@ -39,7 +39,7 @@ class ProviderCacheRepositoryTest {
 		var reordered = Map.<String, Object>of("kind", "cpf", "document", "12345678901");
 		var data = Map.<String, Object>of("found", true);
 
-		// no policy: nothing cached
+		// sem política: nada é cacheado
 		assertNull(cache.store("tenant-a", "p1", "lookup", params, data, now));
 		assertTrue(cache.find("tenant-a", "p1", "lookup", params).isEmpty());
 
@@ -50,7 +50,7 @@ class ProviderCacheRepositoryTest {
 		assertEquals(now.plusSeconds(60), hit.validUntil());
 		assertFalse(hit.requestKey().contains("12345678901"));
 
-		// storing again replaces the entry (unique key)
+		// guardar de novo substitui a entrada (chave única)
 		assertNotNull(cache.store("tenant-a", "p1", "lookup", params, Map.of("found", false), now.plusSeconds(5)));
 		assertEquals(Map.of("found", false), cache.find("tenant-a", "p1", "lookup", params).orElseThrow().response());
 

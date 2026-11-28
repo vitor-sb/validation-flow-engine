@@ -37,10 +37,10 @@ class JdbcFlowRepositoryTest {
 		var b = service.createDraft("b", "b", cmd);
 		assertEquals(1, b.version());
 		assertEquals(FlowStatus.DRAFT, b.status());
-		// tenant isolation: b's version counter ignores a's rows, and b's row is untouched by a's creates
+		// isolamento entre tenants: o contador de versão do b ignora as linhas do a, e a linha do b não é afetada pelos creates do a
 		assertEquals(3, repo.nextVersion("a", "kyc"));
 		assertEquals(2, repo.nextVersion("b", "kyc"));
-		// unique (tenant_id, flow_key, version) violation surfaces as DataIntegrityViolationException (mapped to 409)
+		// a violação de unicidade (tenant_id, flow_key, version) aparece como DataIntegrityViolationException (mapeada para 409)
 		assertThrows(DataIntegrityViolationException.class, () -> repo.save(new com.prevention.fraud.validationflow.domain.flow.FlowDefinition(java.util.UUID.randomUUID(),
 				b.tenantId(), b.flowKey(), b.version(), b.status(), b.userType(), b.context(), b.displayName(),
 				b.description(), b.graphDefinition(), b.inputContract(), b.metadata(), b.createdBy(), b.createdAt())));

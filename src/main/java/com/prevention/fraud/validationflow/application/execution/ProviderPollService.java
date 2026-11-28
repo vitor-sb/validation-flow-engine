@@ -16,14 +16,14 @@ import com.prevention.fraud.validationflow.application.provider.ProviderExceptio
 import com.prevention.fraud.validationflow.application.provider.ProviderMetrics;
 import com.prevention.fraud.validationflow.application.provider.ProviderResult;
 
-/** Polls PENDING POLL-mode calls that are due and resumes their executions, sharing the callback's continuation. */
+/** Faz polling das chamadas POLL PENDING vencidas e retoma suas execuções, reaproveitando a continuação do callback. */
 public class ProviderPollService {
 
 	private static final Logger log = LoggerFactory.getLogger(ProviderPollService.class);
 
 	private static final int BATCH = 50;
 
-	/** A claimed call not finished within this comes back to the next run (instance crash). */
+	/** Uma chamada reservada e não concluída dentro deste prazo volta na próxima rodada (queda da instância). */
 	private static final Duration LEASE = Duration.ofMinutes(1);
 
 	private final ProviderCallRepository calls;
@@ -50,7 +50,7 @@ public class ProviderPollService {
 		this.metrics = metrics;
 	}
 
-	/** Returns how many calls were examined. */
+	/** Devolve quantas chamadas foram examinadas. */
 	public int pollDue() {
 		var now = clock.instant();
 		var due = calls.claimDuePolls(now, now.plus(LEASE), BATCH);
@@ -63,13 +63,13 @@ public class ProviderPollService {
 		var config = configs.resolve(call.tenantId(), call.providerKey()).orElse(null);
 		var provider = providers.get(call.providerKey());
 		if (config == null || provider == null || !call.deadline().isAfter(now)) {
-			// disabled provider counts as a non-retryable failure; past the deadline the wait expiry owns the execution
+			// provider desabilitado conta como falha não retentável; passado o prazo, quem cuida da execução é a expiração da espera
 			String reason = config == null || provider == null ? "PROVIDER_DISABLED" : "DEADLINE_PASSED";
 			calls.save(call.withState(ProviderCall.Status.FAILED, call.attempts(), null, now, reason));
 			observe(call, "failed", "FAILED", reason);
 			return;
 		}
-		// capped exponential backoff: wait twice as long as since the last attempt
+		// backoff exponencial limitado: espera o dobro do tempo desde a última tentativa
 		var delay = Duration.between(call.updatedAt(), now).multipliedBy(2);
 		delay = delay.compareTo(minDelay) < 0 ? minDelay : delay.compareTo(maxDelay) > 0 ? maxDelay : delay;
 		try {
@@ -92,12 +92,12 @@ public class ProviderPollService {
 					giveUp ? (e.retryable() ? "RETRIES_EXHAUSTED" : "NON_RETRYABLE") : null);
 		}
 		catch (FlowException e) {
-			// complete() already marked the call FAILED: the execution expired, was cancelled or moved on
+			// complete() já marcou a chamada como FAILED: a execução expirou, foi cancelada ou seguiu em frente
 			observe(call, "conflict", "FAILED", "EXECUTION_ENDED");
 		}
 	}
 
-	/** Never logs the provider body or the call's token. */
+	/** Nunca loga o corpo do provider nem o token da chamada. */
 	private void observe(ProviderCall call, String outcome, String status, String reason) {
 		metrics.poll(call.providerKey(), outcome);
 		log.info("provider poll executionId={} callId={} providerKey={} status={} reason={}", call.executionId(), call.id(),

@@ -5,13 +5,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Type-safe views over the untyped JSON trees (snapshot, context): copies instead of unchecked casts. */
+/** Visões tipadas das árvores JSON sem tipo (snapshot, contexto): copiam os dados em vez de fazer cast sem checagem. */
 public final class Maps {
 
 	private Maps() {
 	}
 
-	/** Copy of {@code o} as a String-keyed map; empty when {@code o} is not a map. */
+	/** Cópia de {@code o} como mapa com chave String; vazio quando {@code o} não é um mapa. */
 	public static Map<String, Object> of(Object o) {
 		Map<String, Object> out = new LinkedHashMap<>();
 		if (o instanceof Map<?, ?> m) {
@@ -20,7 +20,7 @@ public final class Maps {
 		return out;
 	}
 
-	/** Copy of {@code o} as a list of maps; empty when {@code o} is not a list. */
+	/** Cópia de {@code o} como lista de mapas; vazia quando {@code o} não é uma lista. */
 	public static List<Map<String, Object>> list(Object o) {
 		List<Map<String, Object>> out = new ArrayList<>();
 		if (o instanceof List<?> l) {
@@ -29,7 +29,7 @@ public final class Maps {
 		return out;
 	}
 
-	/** Copy of {@code o} as a String-to-String map (values stringified); empty when {@code o} is not a map. */
+	/** Cópia de {@code o} como mapa String -> String (valores convertidos para texto); vazio quando {@code o} não é um mapa. */
 	public static Map<String, String> strings(Object o) {
 		Map<String, String> out = new LinkedHashMap<>();
 		of(o).forEach((k, v) -> out.put(k, String.valueOf(v)));

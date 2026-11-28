@@ -59,14 +59,14 @@ class FlowLifecycleTest {
 		var v2 = service.update("a", "a", v1.id(), cmd(null, "C1"));
 		assertEquals(FlowStatus.DRAFT, v2.status());
 		assertEquals(2, v2.version());
-		assertEquals(FlowStatus.ACTIVE, service.get("a", v1.id()).status()); // active untouched
+		assertEquals(FlowStatus.ACTIVE, service.get("a", v1.id()).status()); // o ativo não foi tocado
 		service.activate("a", v2.id());
 		assertEquals(FlowStatus.ARCHIVED, service.get("a", v1.id()).status());
 		assertEquals(FlowStatus.ACTIVE, service.get("a", v2.id()).status());
-		// archived graph is immutable
+		// grafo arquivado é imutável
 		assertEquals(FlowException.Kind.CONFLICT,
 				assertThrows(FlowException.class, () -> service.update("a", "a", v1.id(), cmd(null, "C1"))).kind());
-		// draft is edited in place
+		// rascunho é editado no lugar
 		var d = service.createDraft("a", "a", cmd("k2", "C2"));
 		assertEquals("C3", service.update("a", "a", d.id(), cmd(null, "C3")).context());
 	}
@@ -124,18 +124,18 @@ class FlowLifecycleTest {
 		var page = service.list("l1", null, null, null, null, 1, 2);
 		assertEquals(1, page.items().size());
 		assertEquals(3, page.total());
-		assertEquals(1, service.list("l2", null, null, null, null, 0, 20).total()); // no l1 rows leak
+		assertEquals(1, service.list("l2", null, null, null, null, 0, 20).total()); // sem linhas vazadas do l1
 	}
 
 	@Test
 	void resolveActiveByFlowKeyOrSelectorIsTenantScopedAndNotFoundOtherwise() {
 		var f = service.createDraft("r1", "r1", cmd("rk", "RC"));
 		assertEquals(FlowException.Kind.NOT_FOUND, assertThrows(FlowException.class,
-				() -> service.resolveActive("r1", "rk", null, null)).kind()); // DRAFT is not resolvable
+				() -> service.resolveActive("r1", "rk", null, null)).kind()); // DRAFT não é resolvível
 		service.activate("r1", f.id());
 		assertEquals(f.id(), service.resolveActive("r1", "rk", null, null).id());
 		assertEquals(f.id(), service.resolveActive("r1", null, "PF", "RC").id());
-		assertEquals(f.id(), service.resolveActive("r1", "rk", "XX", "YY").id()); // flowKey wins, userType/context ignored
+		assertEquals(f.id(), service.resolveActive("r1", "rk", "XX", "YY").id()); // o flowKey vence, userType/context são ignorados
 		assertEquals(FlowException.Kind.NOT_FOUND, assertThrows(FlowException.class,
 				() -> service.resolveActive("r2", "rk", null, null)).kind());
 		assertEquals(FlowException.Kind.NOT_FOUND, assertThrows(FlowException.class,

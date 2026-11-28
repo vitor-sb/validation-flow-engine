@@ -10,7 +10,7 @@ import com.prevention.fraud.validationflow.application.execution.ports.Execution
 import com.prevention.fraud.validationflow.application.execution.ports.ExecutionRepository;
 import com.prevention.fraud.validationflow.domain.execution.FlowExecution;
 
-/** Moves WAITING executions past their deadline to TIMED_OUT. Global across tenants; each row is handled under its own tenant. */
+/** Move execuções WAITING que passaram do prazo para TIMED_OUT. Vale para todos os tenants; cada linha é tratada sob o próprio tenant. */
 public class WaitExpiryService {
 
 	private final ExecutionRepository repository;
@@ -36,12 +36,12 @@ public class WaitExpiryService {
 		return error;
 	}
 
-	/** Returns how many executions were timed out directly (cascaded ones are counted in the metric only). */
+	/** Devolve quantas execuções foram expiradas diretamente (as expiradas em cascata entram só na métrica). */
 	public int expire() {
 		int expired = 0;
 		for (FlowExecution ex : repository.findWaitingExpiredBefore(clock.instant())) {
 			FlowExecution timedOut = ex.timeOut(waitExpired());
-			// optimistic lock: skipped if a resume, cancel or cascade won the race
+			// lock otimista: ignorada se uma retomada, cancelamento ou cascata ganhou a corrida
 			if (repository.update(timedOut)) {
 				repository.audit(ex.tenantId(), ex.id(), "EXECUTION_WAIT_EXPIRED", ex.waitingNodeId(),
 						Map.of("deadline", ex.waitDeadline().toString()));

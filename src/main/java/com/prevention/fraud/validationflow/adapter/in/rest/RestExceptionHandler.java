@@ -41,8 +41,8 @@ class RestExceptionHandler extends ResponseEntityExceptionHandler {
 				.body(new ErrorResponse("MALFORMED_REQUEST", false, List.of("request body is not valid JSON")));
 	}
 
-	// Every other framework exception (type mismatch, 405, 404 route, missing param...) ends up here:
-	// generic ErrorResponse, never Spring's default body.
+	// Qualquer outra exceção do framework (tipo incompatível, 405, rota inexistente, parâmetro ausente...) cai aqui:
+	// ErrorResponse genérico, nunca o corpo padrão do Spring.
 	@Override
 	protected ResponseEntity<Object> handleExceptionInternal(Exception e, Object body, HttpHeaders headers,
 			HttpStatusCode status, WebRequest request) {
@@ -71,7 +71,7 @@ class RestExceptionHandler extends ResponseEntityExceptionHandler {
 		return new ErrorResponse("CONFLICT", true, java.util.List.of("resource already exists"));
 	}
 
-	/** JPA reports unique violations as a plain DataIntegrityViolationException: 409 for those, 500 for other integrity errors. */
+	/** O JPA reporta violação de unicidade como DataIntegrityViolationException genérica: 409 para essas, 500 para os outros erros de integridade. */
 	@ExceptionHandler(DataIntegrityViolationException.class)
 	ResponseEntity<ErrorResponse> integrity(DataIntegrityViolationException e) {
 		if (hasSqlState(e, "23505")) {

@@ -15,17 +15,17 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
 /**
- * Company registry lookup on the public, free BrasilAPI ({@code GET /cnpj/v1/{cnpj}}). It has no SLA and rate limits,
- * so 429/5xx/network errors are reported as retryable. Partners (sócios) are deliberately not copied to the output.
+ * Consulta de empresas na BrasilAPI, pública e gratuita ({@code GET /cnpj/v1/{cnpj}}). Não tem SLA e limita requisições,
+ * então 429/5xx/erros de rede são reportados como retentáveis. Os sócios não são copiados para a saída de propósito.
  */
 public class BrasilApiCnpjProvider implements DataProvider {
 
-	/** BrasilAPI's {@code situacao_cadastral} code for an active company. */
+	/** Código {@code situacao_cadastral} da BrasilAPI para empresa ativa. */
 	private static final int ACTIVE = 2;
 
 	private final Function<ProviderConfig, RestClient> clients;
 
-	/** @param clients returns the (cached) client for a tenant's configuration */
+	/** @param clients devolve o client (em cache) da configuração de um tenant */
 	public BrasilApiCnpjProvider(Function<ProviderConfig, RestClient> clients) {
 		this.clients = clients;
 	}

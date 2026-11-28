@@ -15,7 +15,7 @@ import org.springframework.data.repository.query.Param;
 
 import com.prevention.fraud.validationflow.domain.execution.ExecutionStatus;
 
-/** Every query is scoped by tenantId, except {@link #findByStatusAndStartedAtBefore} and {@link #findByStatusAndWaitDeadlineBefore} (background jobs). */
+/** Toda consulta é filtrada por tenantId, exceto {@link #findByStatusAndStartedAtBefore} e {@link #findByStatusAndWaitDeadlineBefore} (jobs em background). */
 public interface FlowExecutionJpaRepository extends JpaRepository<FlowExecutionEntity, UUID> {
 
 	Optional<FlowExecutionEntity> findByTenantIdAndId(String tenantId, UUID id);
@@ -35,7 +35,7 @@ public interface FlowExecutionJpaRepository extends JpaRepository<FlowExecutionE
 
 	List<FlowExecutionEntity> findByStatusAndWaitDeadlineBefore(ExecutionStatus status, Instant cutoff);
 
-	/** Optimistic lock by hand: matches only the stored lock_version, and bumps it. */
+	/** Lock otimista manual: só atualiza se o lock_version armazenado for o informado, e o incrementa. */
 	@Modifying(clearAutomatically = true, flushAutomatically = true)
 	@Query("""
 			update FlowExecutionEntity e set e.status = :status, e.contextData = :context, e.result = :result,

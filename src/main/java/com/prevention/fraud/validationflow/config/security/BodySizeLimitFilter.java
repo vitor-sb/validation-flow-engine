@@ -15,8 +15,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Rejects bodies above {@code maxBytes} with 413 {@code ErrorResponse}-shaped JSON. Declared Content-Length is checked
- * first; otherwise (chunked) at most {@code maxBytes + 1} bytes are buffered, so memory use is bounded either way.
+ * Rejeita corpos acima de {@code maxBytes} com 413 e JSON no formato {@code ErrorResponse}. Primeiro confere o Content-Length
+ * declarado; se não houver (chunked), lê no máximo {@code maxBytes + 1} bytes, então a memória é limitada nos dois casos.
  */
 class BodySizeLimitFilter extends OncePerRequestFilter {
 
@@ -33,7 +33,7 @@ class BodySizeLimitFilter extends OncePerRequestFilter {
 			tooLarge(response);
 			return;
 		}
-		if (request.getContentLengthLong() >= 0) { // declared and within the limit; the container enforces the length
+		if (request.getContentLengthLong() >= 0) { // declarado e dentro do limite; o container garante o tamanho informado
 			chain.doFilter(request, response);
 			return;
 		}

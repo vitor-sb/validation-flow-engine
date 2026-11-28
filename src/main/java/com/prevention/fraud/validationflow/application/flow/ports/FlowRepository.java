@@ -8,37 +8,37 @@ import com.prevention.fraud.validationflow.domain.flow.FlowStatus;
 
 import java.util.List;
 
-/** Port; every operation is scoped by the tenant carried in the definition or argument. */
+/** Porta; toda operação é filtrada pelo tenant presente na definição ou no argumento. */
 public interface FlowRepository {
 
 	record Page<T>(List<T> items, long total) {
 	}
 
-	/** Next version for the key within the tenant (1 when none exists). */
+	/** Próxima versão da chave dentro do tenant (1 se ainda não existir nenhuma). */
 	int nextVersion(String tenantId, String flowKey);
 
-	/** One page of the tenant's flows (newest first); null filters are ignored. */
+	/** Uma página de flows do tenant (mais novos primeiro); filtros nulos são ignorados. */
 	Page<FlowDefinition> list(String tenantId, String flowKey, FlowStatus status, String userType, String context,
 			int page, int size);
 
-	/** ACTIVE versions of the tenant matching flowKey (when non-null) or else (userType, context); at most 2 returned so callers can detect ambiguity. */
+	/** Versões ACTIVE do tenant que casam com o flowKey (se não nulo) ou, senão, com (userType, context); devolve no máximo 2 para o chamador detectar ambiguidade. */
 	List<FlowDefinition> findActive(String tenantId, String flowKey, String userType, String context);
 
 	FlowDefinition save(FlowDefinition flow);
 
 	Optional<FlowDefinition> findById(String tenantId, UUID id);
 
-	/** Rewrites a DRAFT in place; false when the flow is not a DRAFT of that tenant. */
+	/** Reescreve um DRAFT no lugar; false quando o flow não é um DRAFT desse tenant. */
 	boolean updateDraft(FlowDefinition flow);
 
 	/**
-	 * In one transaction archives the tenant's ACTIVE version of the same (userType, context) and activates
-	 * this DRAFT. False when the flow is no longer a DRAFT; a concurrent activation of the same selector
-	 * surfaces as DataIntegrityViolationException.
+	 * Em uma transação, arquiva a versão ACTIVE do tenant com o mesmo (userType, context) e ativa
+	 * este DRAFT. False quando o flow já não é DRAFT; uma ativação concorrente do mesmo seletor
+	 * aparece como DataIntegrityViolationException.
 	 */
 	boolean activate(String tenantId, UUID id);
 
-	/** Archives a non-archived flow; false when not found or already archived. */
+	/** Arquiva um flow não arquivado; false se não for encontrado ou já estiver arquivado. */
 	boolean archive(String tenantId, UUID id);
 
 }

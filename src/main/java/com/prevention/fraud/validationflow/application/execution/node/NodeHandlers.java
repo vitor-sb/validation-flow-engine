@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/** The built-in handlers for START, DECISION, VALIDATION, SUB_FLOW and END. */
+/** Os handlers nativos de START, DECISION, VALIDATION, SUB_FLOW e END. */
 public final class NodeHandlers {
 
 	private NodeHandlers() {
@@ -82,7 +82,7 @@ public final class NodeHandlers {
 			var a = runner.run(s.ex().tenantId(), s.nodeId(), v, s.ctx(), s.config(), (att, st, out, err, t) -> s.host().recorder()
 					.recordNode(s.ex(), s.nodeId(), s.type(), att, st, out, err, s.ctx(), t));
 			if (a.error() != null && Boolean.TRUE.equals(a.error().get("retryable"))) {
-				// retries exhausted: a policy-approved stale answer replaces the failure, flagged in the output
+				// retries esgotados: uma resposta vencida aprovada pela política substitui a falha e é sinalizada na saída
 				var stale = v.fallback(new ValidatorStrategy.ValidationInput(Map.copyOf(s.ctx()), s.config().raw(),
 						s.ex().tenantId()), (String) a.error().get("code"));
 				if (stale.isPresent()) {
@@ -132,7 +132,7 @@ public final class NodeHandlers {
 
 	}
 
-	/** Parks the execution until a person decides; the deadline was already validated against {@code app.limits.max-wait}. */
+	/** Pausa a execução até uma pessoa decidir; o prazo já foi validado contra {@code app.limits.max-wait}. */
 	public record HumanApproval() implements NodeHandler {
 
 		public String type() {
@@ -154,8 +154,8 @@ public final class NodeHandlers {
 	}
 
 	/**
-	 * Calls an async-capable provider without blocking: {@code Done} continues like a VALIDATION node, {@code Pending}
-	 * records a {@code provider_call} and parks the execution until the answer arrives (callback or polling).
+	 * Chama um provider assíncrono sem bloquear: {@code Done} segue como um nó VALIDATION, {@code Pending}
+	 * grava um {@code provider_call} e pausa a execução até a resposta chegar (callback ou polling).
 	 */
 	public record ExternalCall(Map<String, DataProvider> providers, ProviderConfigService configs,
 			ProviderCallRepository calls, ProviderCache cache) implements NodeHandler {
@@ -190,7 +190,7 @@ public final class NodeHandlers {
 			if (lookup.hit()) {
 				return done(s, raw, lookup.entry().response(), lookup, operation, null, now, null);
 			}
-			// the clear token goes to the provider only; the row keeps its hash
+			// o token em claro vai só para o provider; a linha guarda apenas o hash
 			var callback = new CallbackHandle(UUID.randomUUID(), ProviderCall.newToken());
 			try {
 				r = provider.start(config, query, callback);

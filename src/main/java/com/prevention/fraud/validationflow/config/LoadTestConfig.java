@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Profile;
 
 import com.prevention.fraud.validationflow.application.validator.ValidatorStrategy;
 
-/** Fake validator for loadtest/ only; never active without the {@code loadtest} profile. */
+/** Validator falso, só para o loadtest/; nunca fica ativo sem o profile {@code loadtest}. */
 @Configuration
 @Profile("loadtest")
 class LoadTestConfig {

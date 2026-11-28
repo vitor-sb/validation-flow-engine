@@ -71,12 +71,12 @@ public class JpaFlowRepository implements FlowRepository {
 	@Transactional
 	public boolean activate(String tenantId, UUID id) {
 		var now = Instant.now();
-		// archive first: the partial unique index only admits one ACTIVE per selector
+		// arquiva primeiro: o índice único parcial só admite um ACTIVE por seletor
 		jpa.archiveActiveOfSelector(tenantId, id, now);
 		if (jpa.activateDraft(tenantId, id, now) == 1) {
 			return true;
 		}
-		TransactionAspectSupport.currentTransactionStatus().setRollbackOnly(); // not a DRAFT: undo the archive
+		TransactionAspectSupport.currentTransactionStatus().setRollbackOnly(); // não é DRAFT: desfaz o arquivamento
 		return false;
 	}
 

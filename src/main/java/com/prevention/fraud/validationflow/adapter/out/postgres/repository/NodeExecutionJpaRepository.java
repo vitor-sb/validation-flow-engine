@@ -7,7 +7,7 @@ import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-/** Every query is scoped by tenantId. */
+/** Toda consulta é filtrada por tenantId. */
 public interface NodeExecutionJpaRepository extends JpaRepository<NodeExecutionEntity, UUID> {
 
 	List<NodeExecutionEntity> findByTenantIdAndExecutionIdOrderByStartedAtAscCompletedAtAscAttemptAsc(String tenantId,

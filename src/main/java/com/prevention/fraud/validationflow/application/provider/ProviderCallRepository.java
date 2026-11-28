@@ -5,27 +5,27 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Port; every operation is scoped by tenant. */
+/** Porta; toda operação é filtrada por tenant. */
 public interface ProviderCallRepository {
 
-	/** Creates or replaces the row. */
+	/** Cria ou substitui a linha. */
 	void save(ProviderCall call);
 
-	/** Callback lookup: the caller has no tenant yet, the call's own token authenticates it. */
+	/** Consulta do callback: o chamador ainda não tem tenant, quem o autentica é o token da própria chamada. */
 	Optional<ProviderCall> findById(UUID id);
 
 	Optional<ProviderCall> find(String tenantId, UUID id);
 
 	/**
-	 * Polling: returns up to {@code limit} PENDING POLL calls due at {@code now} (any tenant) and pushes their
-	 * {@code nextPollAt} to {@code leaseUntil} in the same transaction, using FOR UPDATE SKIP LOCKED, so concurrent
-	 * instances never get the same call and a crashed instance's calls come back after the lease.
+	 * Polling: devolve até {@code limit} chamadas POLL PENDING vencidas em {@code now} (de qualquer tenant) e empurra o
+	 * {@code nextPollAt} delas para {@code leaseUntil} na mesma transação, com FOR UPDATE SKIP LOCKED. Assim, instâncias
+	 * concorrentes nunca pegam a mesma chamada, e as de uma instância que caiu voltam após o lease.
 	 */
 	List<ProviderCall> claimDuePolls(Instant now, Instant leaseUntil, int limit);
 
 	/**
-	 * Dead letter: moves FAILED calls, and PENDING calls whose execution is no longer WAITING (expired, cancelled, ended),
-	 * to DEAD with a reason, clearing {@code nextPollAt}. Returns how many rows changed.
+	 * Dead letter: move para DEAD, com um motivo, as chamadas FAILED e as PENDING cuja execução não está mais WAITING
+	 * (expirada, cancelada, encerrada), limpando {@code nextPollAt}. Devolve quantas linhas mudaram.
 	 */
 	int sweepDead(Instant now);
 
@@ -33,7 +33,7 @@ public interface ProviderCallRepository {
 
 	long countByStatus(String tenantId, ProviderCall.Status status);
 
-	/** All tenants; feeds the operational gauges. */
+	/** Todos os tenants; alimenta os gauges operacionais. */
 	long countByStatus(ProviderCall.Status status);
 
 }

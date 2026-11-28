@@ -24,7 +24,7 @@ class ProviderCallRepositoryTest {
 	@Container
 	static PostgreSQLContainer pg = new PostgreSQLContainer("postgres:16");
 
-	/** Inserts the flow_execution row the provider_call FK points to. */
+	/** Insere a linha de flow_execution para a qual o FK de provider_call aponta. */
 	static UUID execution(String tenant) throws Exception {
 		var flowId = UUID.randomUUID();
 		var executionId = UUID.randomUUID();
@@ -66,7 +66,7 @@ class ProviderCallRepositoryTest {
 
 		assertTrue(repo.find("tenant-b", a.id()).isEmpty());
 
-		// FK: a call for an execution that does not exist is rejected
+		// FK: uma chamada para uma execução inexistente é rejeitada
 		var orphan = call("tenant-a", UUID.randomUUID(), ProviderCall.Status.PENDING, null);
 		org.junit.jupiter.api.Assertions.assertThrows(org.springframework.dao.DataIntegrityViolationException.class,
 				() -> repo.save(orphan));

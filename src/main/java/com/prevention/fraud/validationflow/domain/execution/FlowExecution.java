@@ -6,14 +6,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** One run of a flow over the snapshot of the version resolved at start; state changes only through the domain methods. */
+/** Uma execução de um flow sobre o snapshot da versão resolvida no início; o estado só muda pelos métodos de domínio. */
 public record FlowExecution(UUID id, String tenantId, UUID flowDefinitionId, String flowKey, int flowVersion,
 		Map<String, Object> snapshot, String correlationId, ExecutionStatus status, Map<String, Object> inputData,
 		Map<String, Object> contextData, Map<String, Object> result, Map<String, Object> errorInfo,
 		long lockVersion, Instant startedAt, Instant completedAt, UUID parentExecutionId, String parentNodeId,
 		String waitingNodeId, Instant waitDeadline, String waitReason) {
 
-	/** Non-waiting execution (the wait columns are only set while WAITING). */
+	/** Execução que não está em espera (as colunas de espera só são preenchidas em WAITING). */
 	public FlowExecution(UUID id, String tenantId, UUID flowDefinitionId, String flowKey, int flowVersion,
 			Map<String, Object> snapshot, String correlationId, ExecutionStatus status, Map<String, Object> inputData,
 			Map<String, Object> contextData, Map<String, Object> result, Map<String, Object> errorInfo, long lockVersion,
@@ -69,7 +69,7 @@ public record FlowExecution(UUID id, String tenantId, UUID flowDefinitionId, Str
 		return fail(context, code, message, false, Map.of());
 	}
 
-	/** Error shape mirrors ErrorResponse(code, retryable, details). */
+	/** O formato do erro espelha ErrorResponse(code, retryable, details). */
 	public FlowExecution fail(Map<String, Object> context, String code, String message, boolean retryable,
 			Map<String, Object> details) {
 		return to(ExecutionStatus.FAILED, Set.of(ExecutionStatus.PENDING, ExecutionStatus.RUNNING), context, null,

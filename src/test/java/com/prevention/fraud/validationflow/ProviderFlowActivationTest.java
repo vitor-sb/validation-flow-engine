@@ -14,7 +14,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** A flow whose node uses a provider-backed validator: blocked at activation / warned at validate while the provider is disabled. */
+/** Um flow cujo nó usa um validator baseado em provider: bloqueado na ativação / com aviso na validação enquanto o provider estiver desabilitado. */
 @SpringBootTest(properties = {
 		"app.security.api-keys[0].key=fa", "app.security.api-keys[0].tenant-id=fa-t",
 		"app.security.api-keys[0].scopes=flow:write,flow:activate,provider:admin"

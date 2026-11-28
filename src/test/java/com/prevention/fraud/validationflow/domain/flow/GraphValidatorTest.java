@@ -19,7 +19,7 @@ class GraphValidatorTest {
 				"transitions", java.util.Arrays.stream(targets).map(t -> Map.of("to", t)).toList()));
 	}
 
-	/** start -> check -> end, valid. */
+	/** start -> check -> end, válido. */
 	static Map<String, Object> valid() {
 		Map<String, Object> nodes = new HashMap<>();
 		nodes.put("start", node("START", Map.of(), "check"));

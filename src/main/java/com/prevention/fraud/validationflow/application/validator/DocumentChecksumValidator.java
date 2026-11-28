@@ -7,8 +7,8 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * Offline CPF/CNPJ check-digit validator, no external call. Node config {@code params.field} names the
- * {@code inputData} field holding the document.
+ * Validador offline de dígitos verificadores de CPF/CNPJ, sem chamada externa. O {@code params.field} da config do nó indica o campo
+ * de {@code inputData} que contém o documento.
  */
 public class DocumentChecksumValidator implements ValidatorStrategy {
 

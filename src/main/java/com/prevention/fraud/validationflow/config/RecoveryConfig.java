@@ -12,7 +12,7 @@ import com.prevention.fraud.validationflow.application.execution.ports.Execution
 import com.prevention.fraud.validationflow.application.execution.ports.IdempotencyRepository;
 import com.prevention.fraud.validationflow.application.execution.recovery.RecoveryService;
 
-/** Off unless `app.recovery.stale-after` is set; it must exceed the longest possible execution. */
+/** Desligado, a menos que {@code app.recovery.stale-after} esteja definido; deve ser maior que a execução mais longa possível. */
 @Configuration
 @EnableScheduling
 @ConditionalOnProperty("app.recovery.stale-after")

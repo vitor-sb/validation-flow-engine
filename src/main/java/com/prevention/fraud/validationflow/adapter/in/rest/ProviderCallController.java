@@ -29,7 +29,7 @@ import jakarta.validation.constraints.Min;
 @Tag(name = "Provider Calls")
 class ProviderCallController {
 
-	/** Never carries the callback token (or its hash) or any provider body. */
+	/** Nunca inclui o token de callback (nem seu hash) nem o corpo devolvido pelo provider. */
 	record ProviderCallResponse(UUID id, UUID executionId, String nodeId, String providerKey, String mode, String status,
 			int attempts, String reason, Instant deadline, Instant createdAt, Instant updatedAt) {
 	}

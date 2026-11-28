@@ -1,8 +1,8 @@
 package com.prevention.fraud.validationflow.application.provider;
 
 /**
- * Failure of an external provider. The message is persisted and logged as is, so it MUST NOT contain credentials,
- * request parameters or response bodies.
+ * Falha de um provider externo. A mensagem é persistida e logada como está, então NÃO PODE conter credenciais,
+ * parâmetros da requisição nem corpos de resposta.
  */
 public class ProviderException extends RuntimeException {
 

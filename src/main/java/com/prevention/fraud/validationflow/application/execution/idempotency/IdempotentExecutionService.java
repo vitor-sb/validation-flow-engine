@@ -25,13 +25,13 @@ public class IdempotentExecutionService {
 		this.lease = lease;
 	}
 
-	/** Result of an idempotent start; {@code replayed} when an earlier execution was returned. */
+	/** Resultado de um início idempotente; {@code replayed} quando uma execução anterior foi devolvida. */
 	public record Outcome(FlowExecution execution, boolean replayed) {
 	}
 
 	/**
-	 * Same as {@link #execute} but deduplicated per (tenant, key): a repeat with the same payload returns the original
-	 * execution, a different payload is a 409, and concurrent calls run the flow once (the loser waits for the winner).
+	 * Igual a {@link #execute}, mas deduplicado por (tenant, chave): repetir com o mesmo payload devolve a execução
+	 * original, payload diferente dá 409, e chamadas concorrentes executam o flow uma única vez (quem perde espera o vencedor).
 	 */
 	public Outcome executeIdempotent(String tenantId, String key, String flowKey, String userType,
 			String context, Map<String, Object> inputData, String correlationId) {

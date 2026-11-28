@@ -23,8 +23,8 @@ import org.springdoc.core.customizers.OpenApiCustomizer;
 import com.prevention.fraud.validationflow.adapter.in.rest.ErrorResponse;
 
 /**
- * OpenAPI metadata. The committed {@code openapi.yaml} is generated from this + the controller annotations
- * (see OpenApiContractTest, which fails when the file is stale).
+ * Metadados do OpenAPI. O {@code openapi.yaml} versionado é gerado a partir desta classe + as anotações dos controllers
+ * (o OpenApiContractTest falha quando o arquivo está desatualizado).
  */
 @Configuration
 class OpenApiConfig {
@@ -50,7 +50,7 @@ class OpenApiConfig {
 						.description("Static API key. Operations list the scope they require (403 when missing).")));
 	}
 
-	/** Shared error responses (all use ErrorResponse) + 401/403 on every secured operation. */
+	/** Respostas de erro compartilhadas (todas usam ErrorResponse) + 401/403 em toda operação protegida. */
 	@Bean
 	OpenApiCustomizer errorResponses() {
 		return api -> {
@@ -69,7 +69,7 @@ class OpenApiConfig {
 					"INVALID_FLOW", "MISSING_START: no start node"));
 			api.getPaths().forEach((path, item) -> item.readOperations().forEach(op -> {
 				if (op.getSecurity() == null || op.getSecurity().isEmpty()) {
-					return; // public
+					return; // rota pública
 				}
 				op.getResponses().putIfAbsent("401", ref("Unauthorized"));
 				op.getResponses().putIfAbsent("403", ref("Forbidden"));

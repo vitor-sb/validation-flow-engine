@@ -15,7 +15,7 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 @EnableConfigurationProperties(ApiKeyProperties.class)
 class SecurityConfig {
 
-	// Health is public; everything else needs a valid API key (401) with the right scope (403).
+	// Health é público; o resto exige API key válida (401) com o escopo certo (403).
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http, ApiKeyProperties properties,
 			@org.springframework.beans.factory.annotation.Value("${app.limits.max-body-bytes:1048576}") long maxBodyBytes) throws Exception {
@@ -27,7 +27,7 @@ class SecurityConfig {
 				.exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers("/actuator/health/**", "/api/v1/health").permitAll()
-						// authenticated by the call's own token (see ProviderCallbackService), not by an API key
+						// autenticado pelo token da própria chamada (veja ProviderCallbackService), não por API key
 						.requestMatchers(HttpMethod.POST, "/api/v1/provider-callbacks/*").permitAll()
 						.requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
 						.requestMatchers(HttpMethod.PATCH, "/api/v1/flows/*/activate").hasAuthority("SCOPE_flow:activate")
@@ -37,7 +37,7 @@ class SecurityConfig {
 						.requestMatchers(HttpMethod.PUT, "/api/v1/flows/*").hasAuthority("SCOPE_flow:write")
 						.requestMatchers(HttpMethod.GET, "/api/v1/flows/**", "/api/v1/node-types/**")
 								.hasAuthority("SCOPE_flow:read")
-						// HEAD is served by the GET handlers, so it needs the same scope
+						// HEAD é atendido pelos handlers de GET, então exige o mesmo escopo
 						.requestMatchers(HttpMethod.HEAD, "/api/v1/flows/**", "/api/v1/node-types/**")
 								.hasAuthority("SCOPE_flow:read")
 						.requestMatchers(HttpMethod.POST, "/api/v1/executions").hasAuthority("SCOPE_validation:execute")

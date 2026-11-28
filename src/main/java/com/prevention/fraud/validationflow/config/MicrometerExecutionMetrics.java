@@ -5,7 +5,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import java.time.Duration;
 
-/** Micrometer adapter for {@link ExecutionMetrics}. */
+/** Adapter do Micrometer para {@link ExecutionMetrics}. */
 public class MicrometerExecutionMetrics implements ExecutionMetrics {
 
 	private final MeterRegistry meters;

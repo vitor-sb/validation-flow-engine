@@ -7,13 +7,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Evaluates structured conditions ({@code {operator, field, value}} or {@code {operator: AND|OR|NOT, conditions}})
- * against a data map. No textual expressions. Missing/null/incompatible values are "unknown" (three-valued logic) and
- * the final result is {@code false} for unknown, so a failed lookup is never silently {@code true} (also under NOT).
+ * Avalia condições estruturadas ({@code {operator, field, value}} ou {@code {operator: AND|OR|NOT, conditions}})
+ * contra um mapa de dados. Sem expressões em texto. Valores ausentes/nulos/incompatíveis são "desconhecidos" (lógica de três valores) e
+ * o resultado final é {@code false} para desconhecido, então uma consulta que falhou nunca vira {@code true} em silêncio (nem sob NOT).
  */
 public final class ConditionEvaluator {
 
-	/** {@code observed}: field value for a comparison, list of child observed values for AND/OR/NOT. */
+	/** {@code observed}: valor do campo em uma comparação; lista dos valores observados dos filhos em AND/OR/NOT. */
 	public record Evaluation(boolean result, Object observed) {
 	}
 
@@ -39,7 +39,7 @@ public final class ConditionEvaluator {
 					observed.add(n.observed);
 					rs.add(n.result);
 				}
-				Boolean r = switch (op) { // Kleene logic, null = unknown
+				Boolean r = switch (op) { // lógica de Kleene, null = desconhecido
 					case "AND" -> rs.contains(false) ? Boolean.FALSE : rs.contains(null) ? null : Boolean.TRUE;
 					case "OR" -> rs.contains(true) ? Boolean.TRUE : rs.contains(null) ? null : Boolean.FALSE;
 					default -> rs.get(0) == null ? null : (Boolean) !rs.get(0);
@@ -53,7 +53,7 @@ public final class ConditionEvaluator {
 		}
 	}
 
-	/** null = unknown (absent, null or incompatible types). */
+	/** null = desconhecido (ausente, nulo ou tipos incompatíveis). */
 	private static Boolean compare(String op, Object actual, Object expected) {
 		if (op.equals("EXISTS")) {
 			return actual != null;
@@ -114,7 +114,7 @@ public final class ConditionEvaluator {
 		return new BigDecimal(n.toString());
 	}
 
-	/** Dotted-path lookup ({@code a.b.c}); null when any step is missing. */
+	/** Busca por caminho com pontos ({@code a.b.c}); nulo quando algum passo não existe. */
 	public static Object lookup(Map<String, Object> data, String path) {
 		Object cur = data;
 		for (String part : path.split("\\.")) {

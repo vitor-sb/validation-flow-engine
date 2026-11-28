@@ -32,7 +32,7 @@ import com.prevention.fraud.validationflow.domain.execution.FlowExecution;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Polling with a controlled clock and a fake provider; the externalRef (= the "id" parameter) picks the behavior. */
+/** Polling com relógio controlado e provider falso; o externalRef (= parâmetro "id") define o comportamento. */
 @SpringBootTest(properties = "app.providers.poll-interval=PT1H")
 @Import({ TestcontainersConfiguration.class, ProviderPollTest.Fake.class })
 class ProviderPollTest {
@@ -173,7 +173,7 @@ class ProviderPollTest {
 		clock.now = clock.now.plusSeconds(10);
 		poller.pollDue();
 		assertEquals("WAITING", exStatus(w));
-		// 10s since the last attempt -> next delay 20s
+		// 10s desde a última tentativa -> próximo atraso de 20s
 		var row = jdbc.queryForMap("SELECT next_poll_at, updated_at FROM provider_call WHERE execution_id = ?", w.id());
 		var next = ((java.sql.Timestamp) row.get("next_poll_at")).toInstant();
 		var updated = ((java.sql.Timestamp) row.get("updated_at")).toInstant();
@@ -271,7 +271,7 @@ class ProviderPollTest {
 		var f = start("poll-crash", "slow-5", true);
 		var call = calls.find("poll-crash", jdbc.queryForObject("SELECT id FROM provider_call WHERE execution_id = ?",
 				java.util.UUID.class, f.id())).orElseThrow();
-		// the execution resumed, then the app died before provider_call was marked COMPLETED
+		// a execução foi retomada e a aplicação caiu antes de o provider_call ser marcado como COMPLETED
 		executions.resumeWithProviderResult("poll-crash", f.id(), call.nodeId(), call.id(), Map.of("active", true), true);
 		assertEquals("PENDING", callStatus(f));
 

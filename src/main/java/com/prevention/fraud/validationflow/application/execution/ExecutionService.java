@@ -34,7 +34,7 @@ import com.prevention.fraud.validationflow.domain.execution.NodeExecution;
 
 public class ExecutionService {
 
-	/** Persisted instead of the message of unexpected exceptions, which may carry input data. */
+	/** Persistida no lugar da mensagem de exceções inesperadas, que podem conter dados de entrada. */
 	public static final String UNEXPECTED = "unexpected error";
 
 	private final FlowService flows;
@@ -52,7 +52,7 @@ public class ExecutionService {
 		this(flows, repository, NodeHandlers.defaults(registry, runner, new SubFlowRunner(flows)), runner.metrics());
 	}
 
-	/** Handlers are resolved by {@link NodeHandler#type()}; a later handler replaces an earlier one of the same type. */
+	/** Os handlers são resolvidos por {@link NodeHandler#type()}; um handler posterior substitui um anterior do mesmo tipo. */
 	public ExecutionService(FlowService flows, ExecutionRepository repository, List<NodeHandler> handlers,
 			ExecutionMetrics metrics) {
 		this.flows = flows;
@@ -63,7 +63,7 @@ public class ExecutionService {
 		metrics.waitingGauge(repository::countWaiting);
 	}
 
-	/** Synchronous: resolves the active flow, validates the input contract, walks the snapshot graph, returns the final state. */
+	/** Síncrono: resolve o flow ativo, valida o contrato de entrada, percorre o grafo do snapshot e devolve o estado final. */
 	public FlowExecution execute(String tenantId, String flowKey, String userType, String context,
 			Map<String, Object> inputData, String correlationId) {
 		FlowDefinition flow = flows.resolveActive(tenantId, flowKey, userType, context);
@@ -76,8 +76,8 @@ public class ExecutionService {
 	}
 
 	/**
-	 * Runs one flow; {@code chain} holds the flowKeys of the ancestors (empty for a root run) and {@code ctx} is filled
-	 * with the execution context so a parent can read the child's unmasked outputs.
+	 * Executa um flow; {@code chain} guarda os flowKeys dos ancestrais (vazio em uma execução raiz) e {@code ctx} é preenchido
+	 * com o contexto da execução, para o pai poder ler as saídas não mascaradas do filho.
 	 */
 	public FlowExecution run(String tenantId, FlowDefinition flow, String correlationId,
 			Map<String, Object> inputData, UUID parentId, String parentNodeId, List<String> chain,
@@ -94,7 +94,7 @@ public class ExecutionService {
 				ex.parentNodeId()));
 		ex = save(ex.start());
 		var outerMdc = recorder.enterMdc(ex, correlationId);
-		// fresh map per execution: nothing is shared between runs
+		// mapa novo por execução: nada é compartilhado entre execuções
 		ctx.put("inputData", inputData);
 		Map<String, Object> outputs = new LinkedHashMap<>();
 		ctx.put("nodes", outputs);
@@ -137,7 +137,7 @@ public class ExecutionService {
 		}
 	}
 
-	/** First transition of the node whose condition holds (no condition = default branch); null if none matches. */
+	/** Primeira transição do nó cuja condição é verdadeira (sem condição = ramo padrão); nulo se nenhuma casar. */
 	private String nextNode(FlowExecution ex, String id, Map<String, Object> node, Map<String, Object> ctx) {
 		for (Map<String, Object> t : Maps.list(node.get("transitions"))) {
 			Map<String, Object> cond = t.get("condition") == null ? null : Maps.of(t.get("condition"));
@@ -152,8 +152,8 @@ public class ExecutionService {
 	}
 
 	/**
-	 * Resumes a WAITING execution of the tenant from its waiting node, over the original snapshot, following the
-	 * transition labelled with {@code decision}. 409 if it is not WAITING or another resume won the race.
+	 * Retoma uma execução WAITING do tenant a partir do nó em espera, sobre o snapshot original, seguindo a
+	 * transição com o rótulo {@code decision}. 409 se não estiver WAITING ou se outra retomada ganhou a corrida.
 	 */
 	public FlowExecution resume(String tenantId, UUID id, String decision, String note, Map<String, Object> evidence,
 			String actor) {
@@ -182,9 +182,9 @@ public class ExecutionService {
 	}
 
 	/**
-	 * Resumes the execution waiting on an EXTERNAL_CALL node with the provider's normalized {@code data}: the node output
-	 * is the data plus {@code success} (like VALIDATION) and the transitions are evaluated normally. 409 if the
-	 * execution is not waiting at {@code nodeId}.
+	 * Retoma a execução que espera em um nó EXTERNAL_CALL com os {@code data} normalizados do provider: a saída do nó
+	 * são os dados mais {@code success} (como em VALIDATION) e as transições são avaliadas normalmente. 409 se a
+	 * execução não estiver esperando em {@code nodeId}.
 	 */
 	public FlowExecution resumeWithProviderResult(String tenantId, UUID id, String nodeId, UUID callId,
 			Map<String, Object> data, boolean success) {
@@ -195,11 +195,11 @@ public class ExecutionService {
 		Map<String, Object> node = Maps.of(Maps.of(waiting.snapshot().get("nodes")).get(nodeId));
 		Map<String, Object> out = new LinkedHashMap<>(data);
 		out.put("success", success);
-		out.put("callId", callId.toString()); // lets a retry recognise that this call already resumed the execution
+		out.put("callId", callId.toString()); // permite a um retry reconhecer que esta chamada já retomou a execução
 		return resumeAt(waiting, node, out, Map.of("callId", callId.toString(), "source", "PROVIDER"), null, true);
 	}
 
-	/** Shared continuation: stores {@code output} for the waiting node, then follows {@code next} or, if {@code byTransitions}, the node's own transitions. */
+	/** Continuação compartilhada: guarda {@code output} do nó em espera e segue {@code next} ou, se {@code byTransitions}, as transições do próprio nó. */
 	private FlowExecution resumeAt(FlowExecution waiting, Map<String, Object> node, Map<String, Object> output,
 			Map<String, Object> auditDetails, String next, boolean byTransitions) {
 		String nodeId = waiting.waitingNodeId();
@@ -245,9 +245,9 @@ public class ExecutionService {
 	}
 
 	/**
-	 * After a child that was paused in a SUB_FLOW node ends, continues the parent from that node: output mapping and
-	 * normal transitions on COMPLETED, SUB_FLOW_FAILED on any other final state, untouched while the child waits again.
-	 * Recurses up the chain; a lost optimistic lock on the parent means another resume owns it (409).
+	 * Depois que um filho pausado em um nó SUB_FLOW termina, continua o pai a partir desse nó: mapeamento de saída e
+	 * transições normais em COMPLETED, SUB_FLOW_FAILED em qualquer outro estado final, e nada muda enquanto o filho espera de novo.
+	 * Sobe recursivamente a cadeia; perder o lock otimista do pai significa que outra retomada o assumiu (409).
 	 */
 	private void continueParent(FlowExecution child, Map<String, Object> childCtx) {
 		if (child.parentExecutionId() == null || child.status() == ExecutionStatus.WAITING) {
@@ -310,7 +310,7 @@ public class ExecutionService {
 		continueParent(done, ctx);
 	}
 
-	/** Cancels a WAITING execution of the tenant. RUNNING and final states are 409 (no cooperative cancellation). */
+	/** Cancela uma execução WAITING do tenant. RUNNING e estados finais dão 409 (não há cancelamento cooperativo). */
 	public FlowExecution cancel(String tenantId, UUID id, String reason, String actor) {
 		FlowExecution ex = get(tenantId, id);
 		if (ex.status() != ExecutionStatus.WAITING) {
@@ -372,7 +372,7 @@ public class ExecutionService {
 		return LogMasker.secrets(redacted);
 	}
 
-	/** Persists with optimistic locking and returns the instance carrying the new lock version. */
+	/** Persiste com lock otimista e devolve a instância com a nova versão de lock. */
 	public FlowExecution save(FlowExecution ex) {
 		ex = new FlowExecution(ex.id(), ex.tenantId(), ex.flowDefinitionId(), ex.flowKey(), ex.flowVersion(),
 				ex.snapshot(), ex.correlationId(), ex.status(), ex.inputData(), LogMasker.secrets(ex.contextData()),

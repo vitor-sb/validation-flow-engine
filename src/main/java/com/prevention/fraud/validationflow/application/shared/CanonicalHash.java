@@ -7,7 +7,7 @@ import java.util.HexFormat;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** SHA-256 of a canonical rendering (map keys sorted) so key order in a payload doesn't matter. */
+/** SHA-256 de uma representação canônica (chaves do mapa ordenadas), para que a ordem das chaves no payload não importe. */
 public final class CanonicalHash {
 
 	private CanonicalHash() {

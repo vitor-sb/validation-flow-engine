@@ -42,7 +42,7 @@ public class JpaProviderCacheRepository implements ProviderCacheRepository {
 	@Override
 	@Transactional
 	public void saveEntry(ProviderCacheEntry c) {
-		// keep the existing row's id so the unique key is replaced, not violated
+		// mantém o id da linha existente: a chave única é substituída, não violada
 		var e = entries.findByTenantIdAndProviderKeyAndOperationAndRequestKey(c.tenantId(), c.providerKey(),
 				c.operation(), c.requestKey()).orElseGet(ProviderCacheEntryEntity::new);
 		e.id = e.id != null ? e.id : c.id();
